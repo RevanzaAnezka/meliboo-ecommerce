@@ -1,0 +1,89 @@
+/* =========================================================
+   MELIBOO — Product page
+   Breadcrumb, gallery, size picker, details, mobile buy bar.
+   ========================================================= */
+
+/* ---------- Product detail ---------- */
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 14px 0 6px; margin: 0; list-style: none; font-size: .85rem; color: var(--muted); }
+.breadcrumb a { color: var(--muted); text-decoration: none; font-weight: 700; }
+.breadcrumb a:hover { color: var(--brown); text-decoration: underline; }
+.breadcrumb li + li::before { content: "\203A"; margin-right: 4px; }
+.pd { display: grid; gap: 20px; padding-bottom: 24px; }
+.gallery-main { position: relative; border-radius: var(--radius-lg); overflow: hidden; background: var(--cream-2); aspect-ratio: 3/4; cursor: zoom-in; }
+.gallery-main img { width: 100%; height: 100%; object-fit: cover; }
+.gallery-main .wish-btn { width: 48px; height: 48px; top: 12px; right: 12px; font-size: 1.6rem; }
+.gallery-thumbs { display: flex; gap: 8px; margin-top: 10px; overflow-x: auto; }
+.gallery-thumbs button { flex: 0 0 72px; height: 96px; padding: 0; border-radius: 12px; overflow: hidden; border: 3px solid transparent; cursor: pointer; background: var(--cream-2); transition: border-color .15s; }
+.gallery-thumbs button[aria-current="true"] { border-color: var(--orange); }
+.gallery-thumbs img { width: 100%; height: 100%; object-fit: cover; }
+.pd-info h1 { font-size: clamp(1.4rem, 4vw, 2rem); margin: 6px 0 10px; }
+.pd-meta { display: flex; flex-wrap: wrap; gap: 6px; }
+.meta-chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; background: #fff; border: 1px solid var(--line); font-size: .8rem; font-weight: 700; color: var(--brown-2); }
+.wholesale-box {
+  display: flex; gap: 10px; align-items: center; margin: 12px 0 4px; padding: 12px 14px;
+  border-radius: var(--radius-sm); background: var(--teal-soft); color: var(--teal-dark); font-weight: 700; font-size: .9rem;
+}
+.wholesale-box i { font-size: 1.6rem; }
+.option-head { display: flex; justify-content: space-between; align-items: center; margin: 18px 0 8px; }
+.option-head .label { font-weight: 800; color: var(--brown); }
+.link-btn { background: none; border: 0; padding: 6px 0; cursor: pointer; font-weight: 800; color: var(--orange-dark); display: inline-flex; align-items: center; gap: 4px; text-decoration: underline; min-height: 40px; }
+.size-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.size-opt input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.size-opt span {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 60px; border-radius: var(--radius-sm); border: 2px solid var(--line); background: #fff;
+  font-weight: 900; cursor: pointer; font-size: 1.05rem; transition: border-color .15s;
+}
+.size-opt span small { font-weight: 700; font-size: .7rem; color: var(--muted); }
+.size-opt input:checked + span { border-color: var(--brown); background: var(--brown); color: #fff; }
+.size-opt input:checked + span small { color: #f3e7d6; }
+.size-opt input:focus-visible + span { outline: 3px solid var(--orange); outline-offset: 2px; }
+.size-opt input:disabled + span { opacity: .4; cursor: not-allowed; text-decoration: line-through; }
+.size-options.shake { animation: shake .35s; }
+@keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.size-error { color: var(--danger); font-weight: 700; font-size: .85rem; margin-top: 6px; display: flex; align-items: center; gap: 4px; }
+
+.pd-actions { display: grid; gap: 10px; margin-top: 18px; }
+.pd-secondary { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.detail-list { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; margin: 0; font-size: .95rem; }
+.detail-list dt { font-weight: 800; color: var(--brown); }
+.detail-list dd { margin: 0; color: var(--text); }
+.panel { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin-top: 16px; }
+.panel h2 { font-size: 1.1rem; display: flex; align-items: center; gap: 6px; }
+.color-dots { display: inline-flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.color-dots span { display: inline-flex; align-items: center; gap: 4px; }
+
+/* Sticky purchase bar on mobile product page */
+.sticky-buy {
+  position: fixed; left: 0; right: 0; bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom)); z-index: 58;
+  display: grid; grid-template-columns: auto 1fr; gap: 8px; padding: 10px 16px;
+  background: #fff; border-top: 1px solid var(--line); box-shadow: 0 -6px 16px rgba(92, 51, 23, .08);
+}
+/* The sticky buy bar already has a WhatsApp button on mobile */
+body[data-page="product"] .wa-float { display: none; }
+body[data-page="product"] { padding-bottom: calc(var(--bottom-nav-h) + 72px + env(safe-area-inset-bottom)); }
+body[data-page="product"] .toast { bottom: calc(var(--bottom-nav-h) + 88px + env(safe-area-inset-bottom)); }
+
+/* ---------- Responsive ---------- */
+@media (min-width: 900px) {
+  body[data-page="product"] { padding-bottom: 0; }
+  body[data-page="product"] .toast { bottom: 28px; }
+  body[data-page="product"] .wa-float { display: grid; bottom: 24px; right: 24px; }
+  .pd { grid-template-columns: 1fr 1fr; gap: 40px; padding-top: 8px; }
+  .gallery { position: sticky; top: calc(var(--header-h) + 16px); align-self: start; }
+  .sticky-buy { display: none; }
+}
+
+/* ---------- Brand polish ---------- */
+.pd-info h1 { font-weight: 600; }
+.gallery-main { box-shadow: var(--shadow-sm); }
+.meta-chip { padding: 5px 12px; }
+.wholesale-box { border-radius: var(--radius); border: 1px dashed #a9d3cb; }
+.size-opt span { border-radius: 16px; }
+.size-opt span:hover { border-color: var(--sand); }
+.size-opt input:checked + span { background: var(--terracotta); border-color: var(--terracotta); }
+.size-opt input:checked + span small { color: #fde7dc; }
+.panel { border-radius: var(--radius); box-shadow: var(--shadow-sm); }
+.panel h2 i { color: var(--terracotta); }
+.option-head .label { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; }
+.sticky-buy { box-shadow: 0 -8px 20px rgba(107, 58, 30, .08); }

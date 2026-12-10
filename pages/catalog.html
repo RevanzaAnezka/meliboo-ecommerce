@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Katalog – Meliboo</title>
+  <meta name="theme-color" content="#f7eee3">
+  <link rel="icon" href="../assets/images/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/pages/catalog.css">
+</head>
+<body data-page="catalog">
+  <header id="site-header"></header>
+
+  <main id="main" class="container">
+    <div class="page-head">
+      <h1>Katalog Produk</h1>
+    </div>
+
+    <form class="search-bar" role="search" id="search-form" onsubmit="return false">
+      <label for="search" class="visually-hidden">Cari produk</label>
+      <i class="bx bx-search" aria-hidden="true"></i>
+      <input type="search" id="search" name="q" placeholder="Cari motif, mis. dino, CEO…" autocomplete="off" enterkeyhint="search">
+      <button type="button" class="icon-btn search-clear" id="search-clear" aria-label="Reset filter" hidden><i class="bx bx-x" aria-hidden="true"></i></button>
+    </form>
+
+    <div class="quick-filters" id="quick-cats" style="margin-top:12px" role="group" aria-label="Kategori"></div>
+
+    <div class="catalog-layout" style="margin-top:8px">
+      <!-- Filters: drawer on mobile, sidebar on desktop -->
+      <aside class="filters" id="filters" aria-labelledby="filters-title">
+        <div class="filters-head">
+          <h2 id="filters-title"><i class="bx bx-slider-alt" aria-hidden="true"></i> <span>Filter</span></h2>
+          <button type="button" class="icon-btn" id="close-filters" aria-label="Close"><i class="bx bx-x" aria-hidden="true"></i></button>
+        </div>
+        <div class="filters-body" id="filters-body"></div>
+        <div class="filters-foot">
+          <button type="button" class="btn btn-outline" id="reset-filters">Reset filter</button>
+          <button type="button" class="btn btn-primary" id="apply-filters"></button>
+        </div>
+      </aside>
+
+      <section aria-labelledby="results-count">
+        <div class="toolbar">
+          <span class="count" id="results-count" aria-live="polite"></span>
+          <button type="button" class="btn btn-sm btn-outline open-filters" id="open-filters">
+            <i class="bx bx-slider-alt" aria-hidden="true"></i> <span>Filter &amp; urutkan</span>
+          </button>
+          <label for="sort" class="visually-hidden">Urutkan</label>
+          <select id="sort" class="select"></select>
+        </div>
+        <div class="active-filters" id="active-filters"></div>
+        <div class="grid" id="product-grid">
+          <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/store.js"></script>
+  <script src="../assets/js/ui.js"></script>
+  <script src="../assets/js/pages/catalog.js"></script>
+</body>
+</html>
