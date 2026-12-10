@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Meliboo – Grosir Pakaian Anak Cipulir</title>
+  <meta name="description" content="Meliboo: grosir & eceran setelan jersey anak usia 2–8 tahun di Cipulir Mall. Pesan mudah via WhatsApp.">
+  <meta name="theme-color" content="#f7eee3">
+  <link rel="icon" href="assets/images/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/pages/home.css">
+</head>
+<body data-page="home">
+  <header id="site-header"></header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="hero-badge"><i class="bx bx-store-alt" aria-hidden="true"></i> <span>Grosir &amp; Eceran • Cipulir Mall</span></span>
+          <h1 id="hero-title">Baju anak <span class="hl">lucu &amp; nyaman</span>, mulai Rp19.000.</h1>
+          <p class="hero-text">Setelan jersey full print untuk si kecil usia 2–8 tahun. Pilih motif dan ukuran, lalu pesan langsung lewat WhatsApp — tanpa perlu daftar akun.</p>
+          <div class="hero-ctas">
+            <a href="pages/catalog.html" class="btn btn-primary"><i class="bx bx-grid-alt" aria-hidden="true"></i> <span>Lihat Katalog</span></a>
+            <a href="#" class="btn btn-outline" id="hero-wa" target="_blank" rel="noopener"><i class="bx bxl-whatsapp" aria-hidden="true" style="color:var(--wa)"></i> <span>Tanya via WhatsApp</span></a>
+          </div>
+          <ul class="hero-points">
+            <li><i class="bx bx-check" aria-hidden="true"></i> <span>Usia 2–8 tahun</span></li>
+            <li><i class="bx bx-check" aria-hidden="true"></i> <span>Ukuran S sampai Jumbo</span></li>
+            <li><i class="bx bx-check" aria-hidden="true"></i> <span>Ukuran boleh campur</span></li>
+          </ul>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="hero-blob"></div>
+          <div class="hero-visual" id="hero-visual"></div>
+          <div class="hero-sticker hero-sticker-a"><i class="bx bxs-badge-check"></i><span><strong>Harga grosir</strong><small>mulai Rp19.000 / set</small></span></div>
+          <div class="hero-sticker hero-sticker-b"><i class="bx bx-ruler" style="color:var(--terracotta)"></i><span><strong>2–8 tahun</strong><small>Panduan ukuran tersedia</small></span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Benefits -->
+    <section class="benefits-wrap" aria-label="Keunggulan belanja di Meliboo">
+      <div class="container">
+        <ul class="benefits">
+          <li><span class="b-icon b-terracotta"><i class="bx bx-closet" aria-hidden="true"></i></span><span><strong>Jersey full print</strong><small>Motif lucu, warna cerah</small></span></li>
+          <li><span class="b-icon b-teal"><i class="bx bx-package" aria-hidden="true"></i></span><span><strong>Harga grosir</strong><small>Mulai Rp19.000 / set</small></span></li>
+          <li><span class="b-icon b-green"><i class="bx bxl-whatsapp" aria-hidden="true"></i></span><span><strong>Pesan via WhatsApp</strong><small>Tanpa daftar akun</small></span></li>
+          <li><span class="b-icon b-mustard"><i class="bx bx-car" aria-hidden="true"></i></span><span><strong>Ambil atau kirim</strong><small>Ojek online &amp; ekspedisi</small></span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Shop by age -->
+    <section class="section" aria-labelledby="age-title">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow"><i class="bx bx-child" aria-hidden="true"></i> Belanja cepat</span>
+            <h2 id="age-title">Pilih sesuai usia anak</h2>
+            <p>Langsung tampilkan baju dengan ukuran yang pas.</p>
+          </div>
+        </div>
+        <div class="age-grid" id="age-chips"></div>
+      </div>
+    </section>
+
+    <!-- Categories -->
+    <section class="section section-tight" aria-labelledby="cat-title">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow"><i class="bx bx-palette" aria-hidden="true"></i> Koleksi</span>
+            <h2 id="cat-title">Kategori motif</h2>
+          </div>
+          <a href="pages/catalog.html" class="link-more"><span>Semua motif</span> <i class="bx bx-chevron-right" aria-hidden="true"></i></a>
+        </div>
+        <div class="cat-grid" id="cat-grid"></div>
+      </div>
+    </section>
+
+    <!-- Featured -->
+    <section class="section section-tight" aria-labelledby="feat-title">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow"><i class="bx bx-star" aria-hidden="true"></i> Favorit</span>
+            <h2 id="feat-title">Produk pilihan</h2>
+          </div>
+          <a href="pages/catalog.html" class="link-more"><span>Lihat semua</span> <i class="bx bx-chevron-right" aria-hidden="true"></i></a>
+        </div>
+        <div class="grid" id="featured-grid">
+          <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Wholesale banner -->
+    <section class="section section-tight" aria-labelledby="ws-title">
+      <div class="container">
+        <div class="ws-banner">
+          <div>
+            <span class="eyebrow eyebrow-light"><i class="bx bx-store" aria-hidden="true"></i> Untuk reseller &amp; toko</span>
+            <h2 id="ws-title">Mau jual lagi? Belanja per lusin.</h2>
+            <p>Harga per lusin mulai Rp228rb (ukuran S) — modal hanya Rp19.000 per set. Motif dan warna menarik, cocok untuk stok toko atau jualan online.</p>
+          </div>
+          <div class="ws-ctas">
+            <a href="pages/catalog.html" class="btn btn-light"><i class="bx bx-grid-alt" aria-hidden="true"></i> <span>Pilih motif</span></a>
+            <a href="#" class="btn btn-wa" id="ws-wa" target="_blank" rel="noopener"><i class="bx bxl-whatsapp" aria-hidden="true"></i> <span>Tanya harga per lusin</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How to order -->
+    <section class="section section-tight" aria-labelledby="how-title">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow"><i class="bx bx-help-circle" aria-hidden="true"></i> Gampang kok</span>
+            <h2 id="how-title">Cara pesan, cuma 3 langkah</h2>
+          </div>
+        </div>
+        <ol class="steps">
+          <li class="step">
+            <span class="step-icon"><i class="bx bx-search-alt" aria-hidden="true"></i></span>
+            <div><h3>Pilih produk</h3><p>Cari motif favorit dan pilih ukuran sesuai usia anak.</p></div>
+          </li>
+          <li class="step">
+            <span class="step-icon"><i class="bx bx-shopping-bag" aria-hidden="true"></i></span>
+            <div><h3>Masukkan keranjang</h3><p>Atur jumlahnya. Harga mengikuti ukuran, mulai Rp19.000 per set.</p></div>
+          </li>
+          <li class="step">
+            <span class="step-icon"><i class="bx bxl-whatsapp" aria-hidden="true"></i></span>
+            <div><h3>Kirim via WhatsApp</h3><p>Isi data pengiriman, pesanan otomatis terkirim ke admin Meliboo.</p></div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Visit store -->
+    <section class="section section-tight" aria-labelledby="visit-title">
+      <div class="container">
+        <div class="visit-card">
+          <img class="visit-logo" src="assets/images/logo-transparent.png" alt="" width="120" height="120">
+          <div class="visit-body">
+            <h2 id="visit-title">Kunjungi toko kami</h2>
+            <p id="home-open" style="margin:0 0 6px"></p>
+            <p class="muted" id="home-address" style="margin:0"></p>
+          </div>
+          <a href="pages/about.html" class="btn btn-outline"><span>Info Toko &amp; Lokasi</span> <i class="bx bx-right-arrow-alt" aria-hidden="true"></i></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/store.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script src="assets/js/hours.js"></script>
+  <script src="assets/js/pages/home.js"></script>
+</body>
+</html>

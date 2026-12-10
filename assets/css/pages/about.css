@@ -1,0 +1,77 @@
+/* =========================================================
+   MELIBOO — Store info page
+   Info grid, opening hours, map, contacts, payments, shipping, FAQ.
+   ========================================================= */
+
+.info-grid { display: grid; gap: 16px; }
+.hours-table { width: 100%; border-collapse: collapse; }
+.hours-table td { padding: 8px 0; border-bottom: 1px dashed var(--line); }
+.hours-table td:last-child { text-align: right; font-weight: 700; }
+.hours-table tr.today td { color: var(--brown); font-weight: 900; }
+.map-frame { width: 100%; height: 260px; border: 0; border-radius: var(--radius-sm); margin: 12px 0; background: var(--cream-2); }
+.contact-list { display: grid; gap: 10px; }
+.contact-btn {
+  display: flex; align-items: center; gap: 12px; padding: 12px 14px; min-height: 60px;
+  border-radius: var(--radius-sm); border: 2px solid var(--line); text-decoration: none; color: var(--text); background: #fff;
+}
+.contact-btn:hover { border-color: var(--brown-soft); }
+.contact-btn i { font-size: 1.9rem; }
+.contact-btn strong { display: block; color: var(--brown); }
+.contact-btn small { color: var(--muted); font-weight: 700; }
+.contact-btn .bxl-whatsapp { color: var(--wa); }
+.contact-btn .bxl-instagram { color: #c13584; }
+.contact-btn .bxl-tiktok { color: #111; }
+.chip-list { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0; list-style: none; }
+.chip-list li { padding: 5px 12px; border-radius: 999px; background: var(--cream); border: 1px solid var(--line); font-size: .85rem; font-weight: 700; }
+.chip-list li.highlight { background: var(--wa-soft); border-color: #b7e0c6; color: var(--wa-dark); }
+.pay-list { display: grid; gap: 8px; padding: 0; margin: 0; list-style: none; }
+.pay-list li { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--cream); }
+.pay-list strong { color: var(--brown); }
+.pay-list span { color: var(--muted); font-size: .85rem; font-weight: 700; }
+details.faq { border-bottom: 1px solid var(--line); padding: 4px 0; }
+details.faq summary { cursor: pointer; font-weight: 800; padding: 10px 0; list-style: none; display: flex; justify-content: space-between; gap: 10px; color: var(--brown); min-height: 44px; align-items: center; }
+details.faq summary::-webkit-details-marker { display: none; }
+details.faq summary::after { content: "+"; font-size: 1.4rem; line-height: 1; }
+details.faq[open] summary::after { content: "\2013"; }
+details.faq p { color: var(--muted); }
+
+/* ---------- Responsive ---------- */
+@media (min-width: 640px) {
+  .info-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (min-width: 900px) {
+  .info-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .info-grid .span-2 { grid-column: span 2; }
+}
+
+/* ---------- Brand polish ---------- */
+.contact-btn { border-radius: var(--radius); transition: border-color .15s, transform .15s; }
+.contact-btn:hover { transform: translateY(-2px); }
+.pay-list li { border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--line); }
+.hours-table tr.today td { color: var(--terracotta-dark); }
+details.faq summary::after { color: var(--terracotta); }
+/* Equal-height cards per row: no empty gaps under shorter cards */
+.info-grid { align-items: stretch; }
+.info-grid > .info-card { display: flex; flex-direction: column; }
+.info-grid > .info-card > h2 { margin-top: 0; }
+/* Push action buttons to the bottom so short cards look balanced */
+.info-grid > .info-card > .btn { margin-top: auto; }
+.info-grid > .info-card > p + .btn { margin-top: auto; }
+.contact-list { flex: 1; align-content: start; }
+@media (min-width: 640px) {
+  .info-grid .span-3 { grid-column: 1 / -1; }
+}
+
+/* ---------- Highlighted intro ---------- */
+.about-hero {
+  display: flex; gap: 18px; align-items: center; margin-top: 12px;
+  padding: 18px 22px; border-radius: var(--radius);
+  background: #fff; border: 1px solid var(--line);
+}
+.about-hero img { flex: 0 0 auto; width: 72px; height: 72px; }
+.about-lead { margin: 0 0 4px; font-size: 1.05rem; color: var(--text); line-height: 1.5; }
+.about-lead strong { color: var(--terracotta-dark); }
+.about-sub { margin: 0; color: var(--muted); font-size: .95rem; max-width: 65ch; }
+@media (max-width: 560px) {
+  .about-hero { flex-direction: column; text-align: center; }
+}
