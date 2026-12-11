@@ -114,7 +114,7 @@ function renderFooter() {
           <li><a href="${pageUrl(`wishlist.html`)}">Wishlist</a></li>
           <li><a href="${pageUrl(`cart.html`)}">Keranjang</a></li>
           <li><a href="${pageUrl(`about.html`)}">Info Toko</a></li>
-          <li><a href="${pageUrl(`admin.html`)}">Admin</a></li>
+          ${IS_LOCAL ? `<li><a href="${pageUrl(`admin.html`)}">Admin</a></li>` : ""}
         </ul>
       </div>
       <div>
