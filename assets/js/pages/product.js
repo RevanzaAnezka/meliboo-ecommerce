@@ -1,6 +1,4 @@
-/* =========================================================
-   MELIBOO — Product detail page
-   ========================================================= */
+/* Product detail page: gallery, size and quantity, add to cart, order via WhatsApp, related products. */
 
 const productId = new URLSearchParams(location.search).get("id");
 let selectedSize = null;
@@ -13,20 +11,20 @@ function colorDots(p) {
 }
 
 function renderProduct() {
-  const root = document.getElementById("product-root");
+  const $root = $("#product-root");
   let p;
   try {
     p = Products.get(productId);
   } catch (e) {
     console.error(e);
-    errorState(root);
+    errorState($root);
     return;
   }
 
   if (!p) {
     document.title = `Produk tidak ditemukan – Meliboo`;
-    root.innerHTML = emptyState("bx-error-circle", "Produk tidak ditemukan", "Produk ini mungkin sudah dihapus. Silakan lihat katalog.",
-      `<a href="${pageUrl(`catalog.html`)}" class="btn btn-primary"><i class="bx bx-grid-alt" aria-hidden="true"></i> Katalog</a>`);
+    $root.html(emptyState("bx-error-circle", "Produk tidak ditemukan", "Produk ini mungkin sudah dihapus. Silakan lihat katalog.",
+      `<a href="${pageUrl(`catalog.html`)}" class="btn btn-primary">Lihat katalog</a>`));
     return;
   }
 
@@ -35,7 +33,7 @@ function renderProduct() {
   const images = p.images && p.images.length ? p.images.map(asset) : [""];
   if (photoIndex >= images.length) photoIndex = 0;
 
-  root.innerHTML = `
+  $root.html(`
     <nav aria-label="Breadcrumb">
       <ol class="breadcrumb">
         <li><a href="${pageUrl(`index.html`)}">Beranda</a></li>
@@ -52,9 +50,9 @@ function renderProduct() {
           <div class="card-tags">${statusBadge(p)}</div>
           ${wishButton(p)}
         </div>
-        ${images.length > 1 ? `<div class="gallery-thumbs" role="group" aria-label="${`Foto `.trim()}">
+        ${images.length > 1 ? `<div class="gallery-thumbs" role="group" aria-label="Foto produk">
           ${images.map((src, i) => `<button type="button" data-photo="${i}" aria-current="${i === photoIndex}" aria-label="Foto ${i + 1}">
-            <img src="${escapeHTML(src)}" alt="" loading="lazy" data-fallback></button>`).join("")}
+            <img src="${escapeHTML(src)}" alt="" width="72" height="96" loading="lazy" data-fallback></button>`).join("")}
         </div>` : ""}
       </div>
 
@@ -62,7 +60,7 @@ function renderProduct() {
         <div class="pd-meta">
           <span class="meta-chip"><i class="bx ${(CATEGORIES.find(c => c.id === p.category) || {}).icon || "bx-tag"}" aria-hidden="true"></i>${LABELS.category[p.category]}</span>
           <span class="meta-chip"><i class="bx bx-child" aria-hidden="true"></i>${LABELS.gender[p.gender]}</span>
-          <span class="meta-chip" style="color:${sold ? "var(--danger)" : "var(--success)"}"><i class="bx ${sold ? "bx-x-circle" : "bx-check-circle"}" aria-hidden="true"></i>${LABELS.status[sold ? "sold" : "available"]}</span>
+          <span class="meta-chip ${sold ? "meta-chip-sold" : "meta-chip-ok"}"><i class="bx ${sold ? "bx-x-circle" : "bx-check-circle"}" aria-hidden="true"></i>${LABELS.status[sold ? "sold" : "available"]}</span>
         </div>
         <h1>${escapeHTML(p.name)}</h1>
         <div id="price-box" aria-live="polite">${priceHTML(p, { large: true, size: selectedSize })}</div>
@@ -103,11 +101,11 @@ function renderProduct() {
         </div>
 
         <section class="panel" aria-labelledby="desc-title">
-          <h2 id="desc-title"><i class="bx bx-detail" aria-hidden="true"></i>Deskripsi</h2>
+          <h2 id="desc-title">Deskripsi</h2>
           <p>${escapeHTML(p.description)}</p>
         </section>
         <section class="panel" aria-labelledby="details-title">
-          <h2 id="details-title"><i class="bx bx-list-ul" aria-hidden="true"></i>Detail produk</h2>
+          <h2 id="details-title">Detail produk</h2>
           <dl class="detail-list">
             <dt>Bahan</dt><dd>${escapeHTML(p.fabric)}</dd>
             <dt>Ukuran tersedia</dt><dd>${p.sizes.map(sizeLabel).join(", ")}</dd>
@@ -123,7 +121,7 @@ function renderProduct() {
     ${sold ? "" : `<div class="sticky-buy">
       <button type="button" class="btn btn-wa" id="sticky-wa" aria-label="Pesan via WhatsApp"><i class="bx bxl-whatsapp" aria-hidden="true"></i></button>
       <button type="button" class="btn btn-primary" id="sticky-add"><i class="bx bx-cart-add" aria-hidden="true"></i>Tambah ke keranjang</button>
-    </div>`}`;
+    </div>`}`);
 
   bindProduct(p, images);
   renderRelated(p);
@@ -131,41 +129,36 @@ function renderProduct() {
 
 function requireSize() {
   if (selectedSize) return true;
-  const box = document.getElementById("size-options");
-  const err = document.getElementById("size-error");
-  err.hidden = false;
-  box.classList.remove("shake");
-  void box.offsetWidth; // restart animation
-  box.classList.add("shake");
-  box.scrollIntoView({ behavior: "smooth", block: "center" });
-  const first = box.querySelector("input:not(:disabled)");
+  const $box = $("#size-options");
+  $("#size-error").prop("hidden", false);
+  $box.removeClass("shake");
+  void $box[0].offsetWidth; // restart animation
+  $box.addClass("shake");
+  $box[0].scrollIntoView({ behavior: "smooth", block: "center" });
+  const first = $box.find("input:not(:disabled)")[0];
   if (first) first.focus({ preventScroll: true });
   toast("Pilih ukuran dulu ya", "bx-error-circle");
   return false;
 }
 
 function bindProduct(p, images) {
-  const $ = id => document.getElementById(id);
-
   // Gallery
-  document.querySelectorAll("[data-photo]").forEach(btn => btn.addEventListener("click", () => {
-    photoIndex = Number(btn.dataset.photo);
-    $("main-photo").src = images[photoIndex];
-    $("main-photo").alt = `${p.name} – Foto ${photoIndex + 1}`;
-    document.querySelectorAll("[data-photo]").forEach(b => b.setAttribute("aria-current", b === btn));
-  }));
-  const zoom = e => {
-    if (e.target.closest("[data-wish]")) return;
+  $("[data-photo]").on("click", function () {
+    photoIndex = Number($(this).attr("data-photo"));
+    $("#main-photo").attr({ src: images[photoIndex], alt: `${p.name} – Foto ${photoIndex + 1}` });
+    $("[data-photo]").attr("aria-current", "false");
+    $(this).attr("aria-current", "true");
+  });
+  $("#gallery-main").on("click keydown", e => {
+    if ($(e.target).closest("[data-wish]").length) return;
     if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
     e.preventDefault();
-    const m = openModal(`<img src="${escapeHTML(images[photoIndex])}" alt="${escapeHTML(p.name)}">`);
-    m.querySelector(".modal").classList.add("modal-image");
-  };
-  $("gallery-main").addEventListener("click", zoom);
-  $("gallery-main").addEventListener("keydown", zoom);
+    openModal(`<img src="${escapeHTML(images[photoIndex])}" alt="${escapeHTML(p.name)}">`)
+      .find(".modal").addClass("modal-image");
+  });
 
-  $("size-guide-btn").addEventListener("click", openSizeGuide);
-  $("share-btn").addEventListener("click", async () => {
+  $("#size-guide-btn").on("click", openSizeGuide);
+  $("#share-btn").on("click", async () => {
     const url = WA.productUrl(p.id);
     if (navigator.share) {
       try { await navigator.share({ title: p.name, text: `${p.name} – mulai ${formatRupiah(Products.minPrice(p))}`, url }); } catch (e) { /* cancelled */ }
@@ -178,22 +171,22 @@ function bindProduct(p, images) {
   if (p.status === "sold") return;
 
   // Size
-  $("size-options").addEventListener("change", e => {
-    selectedSize = e.target.value;
-    $("size-error").hidden = true;
-    $("price-box").innerHTML = priceHTML(p, { large: true, size: selectedSize });
+  $("#size-options").on("change", "input", function () {
+    selectedSize = $(this).val();
+    $("#size-error").prop("hidden", true);
+    $("#price-box").html(priceHTML(p, { large: true, size: selectedSize }));
   });
 
   // Quantity
   const setQty = v => {
     qty = Math.max(1, Math.min(999, parseInt(v, 10) || 1));
-    $("qty-input").value = qty;
-    $("qty-minus").disabled = qty <= 1;
+    $("#qty-input").val(qty);
+    $("#qty-minus").prop("disabled", qty <= 1);
   };
   setQty(qty);
-  $("qty-minus").addEventListener("click", () => setQty(qty - 1));
-  $("qty-plus").addEventListener("click", () => setQty(qty + 1));
-  $("qty-input").addEventListener("change", e => setQty(e.target.value));
+  $("#qty-minus").on("click", () => setQty(qty - 1));
+  $("#qty-plus").on("click", () => setQty(qty + 1));
+  $("#qty-input").on("change", function () { setQty($(this).val()); });
 
   // Actions
   const addToCart = () => {
@@ -209,10 +202,8 @@ function bindProduct(p, images) {
     if (!requireSize()) return;
     window.open(WA.link(WA.quickOrderMessage(p, selectedSize, qty)), "_blank", "noopener");
   };
-  $("add-cart").addEventListener("click", addToCart);
-  $("order-wa").addEventListener("click", orderWA);
-  $("sticky-add").addEventListener("click", addToCart);
-  $("sticky-wa").addEventListener("click", orderWA);
+  $("#add-cart, #sticky-add").on("click", addToCart);
+  $("#order-wa, #sticky-wa").on("click", orderWA);
 }
 
 function renderRelated(p) {
@@ -222,8 +213,8 @@ function renderRelated(p) {
     .concat(all)
     .filter((x, i, arr) => arr.findIndex(y => y.id === x.id) === i)
     .slice(0, 4);
-  document.getElementById("related-section").hidden = !related.length;
-  document.getElementById("related-grid").innerHTML = related.map(productCard).join("");
+  $("#related-section").prop("hidden", !related.length);
+  $("#related-grid").html(related.map(productCard).join(""));
 }
 
-renderProduct();
+$(renderProduct);

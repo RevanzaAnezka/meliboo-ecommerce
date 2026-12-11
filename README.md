@@ -1,6 +1,6 @@
-# Meliboo — Kids' Clothing Catalogue (HCI Final Project, Group 3)
+# Meliboo: Kids' Clothing Catalogue (HCI Final Project, Group 3)
 
-Frontend-only prototype: HTML, CSS, JavaScript + [Boxicons](https://boxicons.com). No build step.
+Frontend-only prototype: HTML, CSS, JavaScript with [jQuery 3.7.1](https://jquery.com) and the [jQuery Validation Plugin 1.21.0](https://jqueryvalidation.org), plus [Boxicons](https://boxicons.com). No build step. jQuery, the plugin and the icon font are stored locally, so the demo works offline; only the Google Fonts and the map embed need internet.
 
 ## Run
 Double-click `index.html`, or run a local server for the most reliable behaviour:
@@ -13,11 +13,13 @@ npx serve .        # or: python -m http.server
 index.html                    Home (entry point)
 pages/                        All other pages (catalog, product, cart, wishlist, about, admin)
 assets/
-├── css/base.css              Shared styles — loaded on every page
+├── css/base.css              Shared styles, loaded on every page
 ├── css/pages/*.css           One stylesheet per page (home, catalog, product, cart, about, admin)
-├── js/data.js, store.js,     Shared scripts — load order: data.js → store.js → ui.js
+├── js/vendor/                jQuery 3.7.1 (every page) and jQuery Validation 1.21.0 (cart + admin)
+├── vendor/boxicons/          Boxicons 2.1.4 icon font (CSS + fonts)
+├── js/data.js, store.js,     Shared scripts. Load order: jQuery (+ Validation) → data.js → store.js → ui.js
 │   ui.js, hours.js           (hours.js only on home + about)
-├── js/pages/*.js             One script per page (home, catalog, product, cart, wishlist, about, admin)
+├── js/pages/*.js             One script per page (home, catalog, product, cart, wishlist, about, admin), written with jQuery
 └── images/                   Logo, favicon, products/
 ```
 Links between pages are built with `pageUrl()` and image paths with `asset()` (both in `assets/js/store.js`),
@@ -42,8 +44,8 @@ so they work from both `index.html` and `pages/`.
 - **Page texts** → written directly in each `.html` file and page script (Indonesian only)
 - **Colours & shared layout** → `assets/css/base.css` (design tokens at the top, palette taken from the logo; fonts: Fredoka for headings, Nunito for text); page-specific look → `assets/css/pages/<page>.css`
 
-Search the code for **`TEMPLATE`** to find every placeholder that still needs real data
-(prices, address unit number, opening hours, bank accounts, size measurements, TikTok link).
+Bank and e-wallet numbers are not published on the site: checkout and Info Toko say they are sent by WhatsApp.
+Add a TikTok or Facebook link in `STORE` and its button appears automatically.
 
 ## Notes for the report
 - Data (products edited in Admin, cart, wishlist, order log) is stored in the browser's `localStorage`,

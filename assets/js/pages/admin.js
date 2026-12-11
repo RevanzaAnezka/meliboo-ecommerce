@@ -1,60 +1,53 @@
-/* =========================================================
-   MELIBOO — Admin (owner) prototype
-   Add / edit / delete products, mark sale or sold out,
-   view & manage orders, backup / restore data.
-   Data lives in localStorage on this device only.
-   ========================================================= */
+/* Admin (owner) prototype: add, edit and delete products, mark sale or sold out,
+   manage orders, and back up or restore data. Everything is stored on this device only. */
 
-const $ = id => document.getElementById(id);
 const ORDER_STATUSES = ["new", "processing", "shipped", "done", "cancelled"];
 
-/* ---------- Stats ---------- */
+/* Stats */
 function renderStats() {
   const products = Products.all();
   const orders = Orders.all();
-  $("stats").innerHTML = `
+  $("#stats").html(`
     <div class="stat"><strong>${products.length}</strong><span>Produk</span></div>
     <div class="stat"><strong>${products.filter(p => p.status === "sold").length}</strong><span>Habis</span></div>
-    <div class="stat"><strong>${orders.filter(o => o.status === "new").length}</strong><span>Pesanan baru</span></div>`;
+    <div class="stat"><strong>${orders.filter(o => o.status === "new").length}</strong><span>Pesanan baru</span></div>`);
 }
 
-/* ---------- Tabs (with arrow-key support) ---------- */
+/* Tabs, with arrow-key support */
 function initTabs() {
-  const tabs = [...document.querySelectorAll('[role="tab"]')];
-  const select = tab => {
-    tabs.forEach(tb => {
-      const on = tb === tab;
-      tb.setAttribute("aria-selected", on);
-      tb.tabIndex = on ? 0 : -1;
-      $(tb.getAttribute("aria-controls")).hidden = !on;
+  const $tabs = $('[role="tab"]');
+  const select = $tab => {
+    $tabs.each(function () {
+      const on = this === $tab[0];
+      $(this).attr({ "aria-selected": String(on), tabindex: on ? 0 : -1 });
+      $("#" + $(this).attr("aria-controls")).prop("hidden", !on);
     });
-    tab.focus();
+    $tab.trigger("focus");
   };
-  tabs.forEach((tab, i) => {
-    tab.addEventListener("click", () => select(tab));
-    tab.addEventListener("keydown", e => {
-      if (e.key === "ArrowRight") select(tabs[(i + 1) % tabs.length]);
-      if (e.key === "ArrowLeft") select(tabs[(i - 1 + tabs.length) % tabs.length]);
-    });
+  $tabs.on("click", function () { select($(this)); });
+  $tabs.on("keydown", function (e) {
+    const i = $tabs.index(this);
+    if (e.key === "ArrowRight") select($tabs.eq((i + 1) % $tabs.length));
+    if (e.key === "ArrowLeft") select($tabs.eq((i - 1 + $tabs.length) % $tabs.length));
   });
 }
 
-/* ---------- Product list ---------- */
+/* Product list */
 function renderProducts() {
-  const q = $("admin-search").value.toLowerCase().trim();
+  const q = $("#admin-search").val().toLowerCase().trim();
   let list;
-  try { list = Products.all(); } catch (e) { errorState($("admin-products")); return; }
+  try { list = Products.all(); } catch (e) { errorState($("#admin-products")); return; }
   list = list.filter(p => !q || p.name.toLowerCase().includes(q));
 
-  $("admin-products").innerHTML = list.length ? list.map(p => `
+  $("#admin-products").html(list.length ? list.map(p => `
     <li class="admin-item">
       <img src="${escapeHTML(asset(p.images && p.images[0]))}" alt="" width="64" height="84" data-fallback>
       <div>
         <h3>${escapeHTML(p.name)}</h3>
         <p class="ai-meta">${LABELS.category[p.category]} · ${LABELS.gender[p.gender]} · ${p.sizes.join(", ")}</p>
-        <div class="price" style="font-size:.9rem">
+        <div class="price price-sm">
           <span class="muted small">Mulai</span>
-          <span class="price-now" style="font-size:1rem">${formatRupiah(Products.minPrice(p))}</span>
+          <span class="price-now">${formatRupiah(Products.minPrice(p))}</span>
           ${p.status === "sale" && p.discountPct ? `<span class="muted small">· Diskon ${p.discountPct}%</span>` : ""}
         </div>
       </div>
@@ -67,42 +60,40 @@ function renderProducts() {
         <button type="button" class="btn btn-sm btn-danger" data-delete="${p.id}" aria-label="Hapus ${escapeHTML(p.name)}"><i class="bx bx-trash" aria-hidden="true"></i></button>
       </div>
     </li>`).join("")
-    : `<li>${emptyState("bx-closet", "Produk tidak ditemukan", "Coba kata kunci lain atau reset filter.")}</li>`;
+    : `<li>${emptyState("bx-closet", "Produk tidak ditemukan", "Coba kata kunci lain atau reset filter.")}</li>`);
   renderStats();
 }
 
-$("admin-products").addEventListener("click", e => {
-  const edit = e.target.closest("[data-edit]");
-  const del = e.target.closest("[data-delete]");
-  if (edit) openEditor(Products.get(edit.dataset.edit));
-  if (del) {
-    const p = Products.get(del.dataset.delete);
+$("#admin-products")
+  .on("click", "[data-edit]", function () {
+    openEditor(Products.get($(this).attr("data-edit")));
+  })
+  .on("click", "[data-delete]", function () {
+    const p = Products.get($(this).attr("data-delete"));
     if (p && confirm(`Hapus produk "${p.name}"? Tindakan ini tidak bisa dibatalkan.`)) {
       Products.remove(p.id);
       toast("Produk dihapus", "bx-trash");
       renderProducts();
     }
-  }
-});
-$("admin-products").addEventListener("change", e => {
-  const sel = e.target.closest("[data-status]");
-  if (!sel) return;
-  const p = Products.get(sel.dataset.status);
-  if (sel.value === "sale" && !(p.discountPct > 0)) {
-    // A sale needs a discount percentage → open the editor with "sale" preselected
-    sel.value = p.status;
-    openEditor({ ...p, status: "sale" });
-    return;
-  }
-  p.status = sel.value;
-  Products.upsert(p);
-  toast("Produk disimpan");
-  renderProducts();
-});
-$("admin-search").addEventListener("input", renderProducts);
-$("add-product").addEventListener("click", () => openEditor(null));
+  })
+  .on("change", "[data-status]", function () {
+    const $select = $(this);
+    const p = Products.get($select.attr("data-status"));
+    if ($select.val() === "sale" && !(p.discountPct > 0)) {
+      // A sale needs a discount percentage → open the editor with "sale" preselected
+      $select.val(p.status);
+      openEditor({ ...p, status: "sale" });
+      return;
+    }
+    p.status = $select.val();
+    Products.upsert(p);
+    toast("Produk disimpan");
+    renderProducts();
+  });
+$("#admin-search").on("input", renderProducts);
+$("#add-product").on("click", () => openEditor(null));
 
-/* ---------- Photo compression (keeps localStorage small) ---------- */
+/* Photo compression keeps localStorage small */
 function compressImage(file, maxSize = 900, quality = 0.78) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -124,7 +115,7 @@ function compressImage(file, maxSize = 900, quality = 0.78) {
   });
 }
 
-/* ---------- Product editor ---------- */
+/* Product editor */
 function openEditor(product) {
   const isNew = !product;
   const p = product ? structuredClone(product) : {
@@ -138,32 +129,33 @@ function openEditor(product) {
     `<div class="field"><label for="${id}">${label}${req ? ' <span class="req" aria-hidden="true">*</span>' : ""}</label>${input}
      <span class="error"><i class="bx bx-error-circle" aria-hidden="true"></i><span>Wajib diisi</span></span></div>`;
 
-  const m = openModal(`
-    <h2 id="ed-title" class="modal-title"><i class="bx ${isNew ? "bx-plus-circle" : "bx-edit"}" aria-hidden="true"></i>${(isNew ? "Tambah produk" : "Edit produk")}</h2>
+  const $m = openModal(`
+    <h2 id="ed-title" class="modal-title">${isNew ? "Tambah produk" : "Edit produk"}</h2>
     <form id="ed-form" novalidate>
       <div class="field">
         <span class="label">Foto produk <span class="req" aria-hidden="true">*</span></span>
         <div class="photo-grid" id="ed-photos"></div>
+        <input type="hidden" name="photoCount" id="ed-photo-count">
         <span class="hint">Pilih foto dari galeri/kamera. Foto otomatis dikompres.</span>
         <span class="error" id="ed-photo-err"><i class="bx bx-error-circle" aria-hidden="true"></i>Tambahkan minimal 1 foto</span>
       </div>
 
-      ${field("ed-name", "Nama produk", `<input type="text" id="ed-name" value="${escapeHTML(p.name)}" required maxlength="80">`, true)}
+      ${field("ed-name", "Nama produk", `<input type="text" id="ed-name" name="name" value="${escapeHTML(p.name)}" required maxlength="80">`, true)}
 
       <div class="form-row">
         ${field("ed-category", "Kategori", `<select id="ed-category">${CATEGORIES.map(c => `<option value="${c.id}" ${p.category === c.id ? "selected" : ""}>${LABELS.category[c.id]}</option>`).join("")}</select>`)}
         ${field("ed-gender", "Gender", `<select id="ed-gender">${["girl", "boy", "unisex"].map(g => `<option value="${g}" ${p.gender === g ? "selected" : ""}>${LABELS.gender[g]}</option>`).join("")}</select>`)}
       </div>
 
-      <fieldset class="field" style="border:0;padding:0;margin:0 0 14px" id="ed-sizes-field">
-        <legend class="label" style="margin-bottom:6px">Ukuran tersedia <span class="req" aria-hidden="true">*</span></legend>
+      <fieldset class="field" id="ed-sizes-field">
+        <legend class="label">Ukuran tersedia <span class="req" aria-hidden="true">*</span></legend>
         <div class="filter-options">${SIZES.map(s => `<label class="check-pill"><input type="checkbox" name="ed-size" value="${s}" ${p.sizes.includes(s) ? "checked" : ""}><span>${sizeLabel(s)}</span></label>`).join("")}</div>
         <span class="hint">Harga mengikuti daftar harga per ukuran (data.js → SIZE_GUIDE).</span>
         <span class="error"><i class="bx bx-error-circle" aria-hidden="true"></i>Pilih minimal 1 ukuran</span>
       </fieldset>
 
-      <fieldset class="field" style="border:0;padding:0;margin:0 0 14px">
-        <legend class="label" style="margin-bottom:6px">Warna</legend>
+      <fieldset class="field">
+        <legend class="label">Warna</legend>
         <div class="filter-options">${Object.keys(COLORS).map(c => `<label class="check-pill"><input type="checkbox" name="ed-color" value="${c}" ${(p.colors || []).includes(c) ? "checked" : ""}><span><span class="swatch" style="background:${COLORS[c]}"></span>${LABELS.color[c]}</span></label>`).join("")}</div>
       </fieldset>
 
@@ -173,7 +165,7 @@ function openEditor(product) {
       <div id="ed-sale-wrap">
         <div class="field">
           <label for="ed-sale">Diskon (%) <span class="req" aria-hidden="true">*</span></label>
-          <input type="number" id="ed-sale" inputmode="numeric" min="1" max="90" step="1" value="${p.discountPct || ""}">
+          <input type="number" id="ed-sale" name="discountPct" inputmode="numeric" min="1" max="90" step="1" value="${p.discountPct || ""}">
           <span class="error"><i class="bx bx-error-circle" aria-hidden="true"></i>Isi diskon antara 1 dan 90%</span>
         </div>
       </div>
@@ -189,92 +181,93 @@ function openEditor(product) {
       </div>
     </form>`, { labelledBy: "ed-title" });
 
-  const form = m.querySelector("#ed-form");
-  const q = sel => m.querySelector(sel);
+  const $form = $m.find("#ed-form");
+  const isSale = () => $m.find("#ed-status").val() === "sale";
 
   function renderPhotos() {
-    q("#ed-photos").innerHTML = photos.map((src, i) => `
+    $m.find("#ed-photo-count").val(photos.length);
+    $m.find("#ed-photos").html(photos.map((src, i) => `
       <div class="photo-thumb"><img src="${escapeHTML(asset(src))}" alt="Foto ${i + 1}" data-fallback>
         <button type="button" data-rm-photo="${i}" aria-label="Hapus foto ${i + 1}"><i class="bx bx-x" aria-hidden="true"></i></button></div>`).join("") +
       `<label class="photo-add" aria-label="Foto produk"><i class="bx bx-camera" aria-hidden="true"></i>
-        <input type="file" accept="image/*" multiple id="ed-file"></label>`;
-    q("#ed-file").addEventListener("change", async e => {
-      for (const file of e.target.files) {
-        try { photos.push(await compressImage(file)); } catch (err) { console.warn(err); }
-      }
-      q("#ed-photo-err").closest(".field").classList.remove("invalid");
-      renderPhotos();
-    });
+        <input type="file" accept="image/*" multiple id="ed-file"></label>`);
   }
   renderPhotos();
-  q("#ed-photos").addEventListener("click", e => {
-    const b = e.target.closest("[data-rm-photo]");
-    if (b) { photos.splice(Number(b.dataset.rmPhoto), 1); renderPhotos(); }
-  });
+  $m.find("#ed-photos")
+    .on("change", "#ed-file", async function () {
+      for (const file of this.files) {
+        try { photos.push(await compressImage(file)); } catch (err) { console.warn(err); }
+      }
+      renderPhotos();
+      if ($m.find("#ed-photo-err").closest(".field").hasClass("invalid")) $m.find("#ed-photo-count").valid();
+    })
+    .on("click", "[data-rm-photo]", function () {
+      photos.splice(Number($(this).attr("data-rm-photo")), 1);
+      renderPhotos();
+    });
 
-  const toggleSale = () => { q("#ed-sale-wrap").hidden = q("#ed-status").value !== "sale"; };
-  q("#ed-status").addEventListener("change", toggleSale);
+  const toggleSale = () => { $m.find("#ed-sale-wrap").prop("hidden", !isSale()); };
+  $m.find("#ed-status").on("change", toggleSale);
   toggleSale();
-  q("#ed-cancel").addEventListener("click", closeModal);
-  form.addEventListener("input", e => { const f = e.target.closest(".field"); if (f) f.classList.remove("invalid"); });
+  $m.find("#ed-cancel").on("click", closeModal);
 
-  form.addEventListener("submit", e => {
-    e.preventDefault();
-    const num = sel => Number(q(sel).value) || 0;
-    const sizes = [...m.querySelectorAll('input[name="ed-size"]:checked')].map(i => i.value);
-    const status = q("#ed-status").value;
-    const discountPct = num("#ed-sale");
-
-    const bad = [];
-    const mark = (sel, invalid) => { q(sel).closest(".field").classList.toggle("invalid", invalid); if (invalid) bad.push(sel); };
-    mark("#ed-photo-err", photos.length === 0);
-    mark("#ed-name", !q("#ed-name").value.trim());
-    q("#ed-sizes-field").classList.toggle("invalid", sizes.length === 0);
-    if (!sizes.length) bad.push("#ed-sizes-field");
-    mark("#ed-sale", status === "sale" && (discountPct < 1 || discountPct > 90));
-    if (bad.length) {
-      const first = q(bad[0]);
-      first.scrollIntoView({ behavior: "smooth", block: "center" });
-      if (first.focus) first.focus({ preventScroll: true });
-      return;
+  $form.validate({
+    ...FIELD_VALIDATION,
+    ignore: "", // the photo count is a hidden input and must still be checked
+    rules: {
+      photoCount: { min: 1 },
+      name: { required: true, normalizer: value => value.trim() },
+      "ed-size": { required: true },
+      discountPct: { required: { depends: isSale }, range: { param: [1, 90], depends: isSale } }
+    },
+    invalidHandler(event, validator) {
+      if (!validator.errorList.length) return;
+      const bad = validator.errorList[0].element;
+      // A missing photo points at the "add photo" button, not the hidden counter
+      const target = bad.id === "ed-photo-count" ? $m.find("#ed-file")[0] : bad;
+      $(target).closest(".field")[0].scrollIntoView({ behavior: "smooth", block: "center" });
+      target.focus({ preventScroll: true });
+    },
+    submitHandler() {
+      const sizes = $m.find('input[name="ed-size"]:checked').map((_, input) => input.value).get();
+      const status = $m.find("#ed-status").val();
+      const saved = {
+        ...p,
+        name: $m.find("#ed-name").val().trim(),
+        category: $m.find("#ed-category").val(),
+        gender: $m.find("#ed-gender").val(),
+        sizes: SIZES.filter(s => sizes.includes(s)),
+        colors: $m.find('input[name="ed-color"]:checked').map((_, input) => input.value).get(),
+        status,
+        discountPct: status === "sale" ? Number($m.find("#ed-sale").val()) || 0 : 0,
+        fabric: $m.find("#ed-fabric").val().trim(),
+        description: $m.find("#ed-desc").val().trim(),
+        featured: $m.find("#ed-featured").prop("checked"),
+        images: photos
+      };
+      try {
+        Products.upsert(saved);
+      } catch (err) {
+        toast("Penyimpanan browser penuh. Gunakan foto lebih sedikit/kecil.", "bx-error-circle");
+        return;
+      }
+      closeModal();
+      toast("Produk disimpan");
+      renderProducts();
     }
-
-    const saved = {
-      ...p,
-      name: q("#ed-name").value.trim(),
-      category: q("#ed-category").value,
-      gender: q("#ed-gender").value,
-      sizes: SIZES.filter(s => sizes.includes(s)),
-      colors: [...m.querySelectorAll('input[name="ed-color"]:checked')].map(i => i.value),
-      status,
-      discountPct: status === "sale" ? discountPct : 0,
-      fabric: q("#ed-fabric").value.trim(),
-      description: q("#ed-desc").value.trim(),
-      featured: q("#ed-featured").checked,
-      images: photos
-    };
-    try {
-      Products.upsert(saved);
-    } catch (err) {
-      toast("Penyimpanan browser penuh. Gunakan foto lebih sedikit/kecil.", "bx-error-circle");
-      return;
-    }
-    closeModal();
-    toast("Produk disimpan");
-    renderProducts();
   });
 }
 
-/* ---------- Orders ---------- */
+/* Orders */
 function renderOrders() {
   const orders = Orders.all();
-  const box = $("admin-orders");
+  const $box = $("#admin-orders");
   if (!orders.length) {
-    box.innerHTML = emptyState("bx-receipt", "Belum ada pesanan", "Pesanan yang dikirim lewat checkout di perangkat ini akan muncul di sini.");
+    $box.html(emptyState("bx-receipt", "Belum ada pesanan", "Pesanan yang dikirim lewat checkout di perangkat ini akan muncul di sini."));
     return;
   }
   const locale = "id-ID";
-  box.innerHTML = orders.map(o => `
+  $box.html(orders.map(o => `
     <article class="order-card">
       <div class="order-head">
         <div><strong>${escapeHTML(o.id)}</strong><div class="muted small">${new Date(o.date).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" })}</div></div>
@@ -284,7 +277,7 @@ function renderOrders() {
         </select>
       </div>
       <ol class="order-items">
-        ${o.lines.map(l => `<li>${escapeHTML(l.name)} — ${l.size} × ${l.qty} @ ${formatRupiah(l.unit)}</li>`).join("")}
+        ${o.lines.map(l => `<li>${escapeHTML(l.name)} (${l.size}) × ${l.qty} @ ${formatRupiah(l.unit)}</li>`).join("")}
       </ol>
       <div class="order-meta">
         <span><strong>Total:</strong> ${formatRupiah(o.total)}</span>
@@ -297,36 +290,32 @@ function renderOrders() {
         <a class="btn btn-sm btn-wa" href="${WA.link("", WA.normalizeNumber(o.customer.phone))}" target="_blank" rel="noopener"><i class="bx bxl-whatsapp" aria-hidden="true"></i>Chat pembeli</a>
         <button type="button" class="btn btn-sm btn-danger" data-del-order="${o.id}"><i class="bx bx-trash" aria-hidden="true"></i>Hapus</button>
       </div>
-    </article>`).join("");
+    </article>`).join(""));
 }
-$("admin-orders").addEventListener("change", e => {
-  const sel = e.target.closest("[data-order-status]");
-  if (!sel) return;
-  Orders.update(sel.dataset.orderStatus, { status: sel.value });
-  toast("Produk disimpan");
-  renderStats();
-});
-$("admin-orders").addEventListener("click", e => {
-  const b = e.target.closest("[data-del-order]");
-  if (b && confirm("Hapus pesanan ini dari daftar?")) {
-    Orders.remove(b.dataset.delOrder);
-    renderOrders();
+$("#admin-orders")
+  .on("change", "[data-order-status]", function () {
+    Orders.update($(this).attr("data-order-status"), { status: $(this).val() });
+    toast("Status pesanan diperbarui");
     renderStats();
-  }
-});
+  })
+  .on("click", "[data-del-order]", function () {
+    if (confirm("Hapus pesanan ini dari daftar?")) {
+      Orders.remove($(this).attr("data-del-order"));
+      renderOrders();
+      renderStats();
+    }
+  });
 
-/* ---------- Backup / restore ---------- */
-$("export-data").addEventListener("click", () => {
-  const data = { app: "malibu", version: 1, exportedAt: new Date().toISOString(), products: Products.all(), orders: Orders.all() };
+/* Backup and restore */
+$("#export-data").on("click", () => {
+  const data = { app: "meliboo", version: 1, exportedAt: new Date().toISOString(), products: Products.all(), orders: Orders.all() };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = `malibu-backup-${new Date().toISOString().slice(0, 10)}.json`;
-  a.click();
-  URL.revokeObjectURL(a.href);
+  const url = URL.createObjectURL(blob);
+  $("<a>", { href: url, download: `meliboo-backup-${new Date().toISOString().slice(0, 10)}.json` })[0].click();
+  URL.revokeObjectURL(url);
 });
-$("import-data").addEventListener("change", async e => {
-  const file = e.target.files[0];
+$("#import-data").on("change", async function () {
+  const file = this.files[0];
   if (!file) return;
   try {
     const data = JSON.parse(await file.text());
@@ -338,17 +327,19 @@ $("import-data").addEventListener("change", async e => {
   } catch (err) {
     toast("File backup tidak valid", "bx-error-circle");
   }
-  e.target.value = "";
+  $(this).val("");
 });
-$("reset-data").addEventListener("click", () => {
-  if (confirm("Semua perubahan produk akan hilang dan kembali ke data bawaan. Lanjutkan?")) { Products.reset(); toast("Produk disimpan"); renderAll(); }
+$("#reset-data").on("click", () => {
+  if (confirm("Semua perubahan produk akan hilang dan kembali ke data bawaan. Lanjutkan?")) { Products.reset(); toast("Produk bawaan dipulihkan"); renderAll(); }
 });
 
-/* ---------- Init ---------- */
+/* Start-up */
 function renderAll() {
   renderProducts();
   renderOrders();
   renderStats();
 }
-initTabs();
-renderAll();
+$(() => {
+  initTabs();
+  renderAll();
+});

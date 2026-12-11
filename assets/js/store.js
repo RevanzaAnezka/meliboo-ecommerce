@@ -1,8 +1,6 @@
-/* =========================================================
-   MELIBOO — Data layer (localStorage)
-   Products, cart, wishlist, orders, pricing, WhatsApp links
-   ========================================================= */
+/* Data layer saved in localStorage: products, cart, wishlist, orders, pricing and WhatsApp links. */
 
+// The "malibu_" prefix predates the Meliboo name. Renaming the keys would wipe data already saved in visitors' browsers.
 const KEYS = {
   products: "malibu_products",
   cart: "malibu_cart",
@@ -10,7 +8,7 @@ const KEYS = {
   orders: "malibu_orders"
 };
 
-/* ---------- paths (index.html at root, other pages in /pages) ---------- */
+/* Paths: index.html sits at the root, every other page in /pages */
 const IN_PAGES_DIR = /\/pages\/[^/]*$/.test(location.pathname);
 const ROOT = IN_PAGES_DIR ? "../" : "";
 
@@ -27,7 +25,7 @@ function asset(path) {
   return ROOT + path;
 }
 
-/* ---------- safe JSON helpers ---------- */
+/* JSON helpers that survive corrupt storage */
 function readJSON(key, fallback) {
   try {
     const raw = localStorage.getItem(key);
@@ -41,7 +39,7 @@ function writeJSON(key, value) {
   localStorage.setItem(key, JSON.stringify(value)); // may throw QuotaExceededError
 }
 
-/* ---------- formatting ---------- */
+/* Formatting */
 function formatRupiah(n) {
   return "Rp" + Math.round(Number(n) || 0).toLocaleString("id-ID");
 }
@@ -57,9 +55,7 @@ function escapeHTML(str) {
   return String(str ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
-/* =========================================================
-   PRODUCTS
-   ========================================================= */
+/* Products */
 const Products = {
   /** Returns all products. Throws if data is corrupt (pages show an error state). */
   all() {
@@ -127,9 +123,7 @@ function normalizeProduct(p) {
   return { ...rest, sizes, discountPct };
 }
 
-/* =========================================================
-   CART  — items: { id, size, qty }
-   ========================================================= */
+/* Cart. Each item is { id, size, qty }. */
 const Cart = {
   items() {
     const items = readJSON(KEYS.cart, []);
@@ -181,9 +175,7 @@ const Cart = {
   }
 };
 
-/* =========================================================
-   WISHLIST — list of product ids
-   ========================================================= */
+/* Wishlist: a list of product ids */
 const Wishlist = {
   ids() {
     const ids = readJSON(KEYS.wishlist, []);
@@ -204,9 +196,7 @@ const Wishlist = {
   }
 };
 
-/* =========================================================
-   ORDERS (prototype: saved on this device for the admin page)
-   ========================================================= */
+/* Orders, saved on this device so the admin page can list them (prototype only) */
 const Orders = {
   all() {
     const o = readJSON(KEYS.orders, []);
@@ -231,9 +221,7 @@ const Orders = {
   }
 };
 
-/* =========================================================
-   WHATSAPP
-   ========================================================= */
+/* WhatsApp links and pre-filled messages */
 const WA = {
   link(message, number = STORE.whatsapp) {
     return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
@@ -264,7 +252,7 @@ const WA = {
   /** Full order message built from the cart summary + checkout form. */
   orderMessage(orderId, summary, customer) {
     const L = [];
-    L.push(`*PESANAN BARU — ${STORE.name}*`);
+    L.push(`*PESANAN BARU (${STORE.name})*`);
     L.push(`No. pesanan: ${orderId}`);
     L.push("");
     L.push("Halo Meliboo, saya mau pesan:");

@@ -1,11 +1,8 @@
-/* =========================================================
-   MELIBOO — Shared UI: header, footer, bottom nav, cards,
-   toasts, modal, language toggle, error states
-   ========================================================= */
+/* Shared UI on every page: header, footer, bottom nav, product cards, toast, dialogs and error states. */
 
-const PAGE = document.body.dataset.page || "";
+const PAGE = $("body").data("page") || "";
 
-/* ---------- Header ---------- */
+/* Header */
 function brandHTML() {
   return `<span class="brand-mark"><img src="${asset("assets/images/logo-transparent.png")}" alt="" width="78" height="78"></span>
         <span class="brand-text">
@@ -15,17 +12,15 @@ function brandHTML() {
 }
 
 function renderHeader() {
-  const el = document.getElementById("site-header");
-  if (!el) return;
+  const $header = $("#site-header");
+  if (!$header.length) return;
   const link = (href, label, page) =>
     `<a href="${pageUrl(href)}" class="nav-link${PAGE === page ? " active" : ""}"${PAGE === page ? ' aria-current="page"' : ""}>${label}</a>`;
 
-  el.className = "site-header";
-  el.innerHTML = `
+  $header.addClass("site-header").html(`
     <a class="skip-link" href="#main">Langsung ke konten</a>
     <div class="topbar">
       <div class="container topbar-inner">
-        <span><i class="bx bx-package" aria-hidden="true"></i> Harga mulai Rp19.000 per set</span>
         <span><i class="bx bxl-whatsapp" aria-hidden="true"></i> Pesan mudah lewat WhatsApp</span>
         <span><i class="bx bx-store-alt" aria-hidden="true"></i> Toko di Cipulir Mall, Jakarta</span>
       </div>
@@ -35,7 +30,7 @@ function renderHeader() {
         <a href="${pageUrl(`index.html`)}" class="brand" aria-label="${STORE.name} – ${STORE.tagline}">
           ${brandHTML()}
         </a>
-        <nav class="main-nav" aria-label="Main">
+        <nav class="main-nav" aria-label="Navigasi utama">
           ${link("index.html", "Beranda", "home")}
           ${link("catalog.html", "Katalog", "catalog")}
           ${link("about.html", "Info Toko", "about")}
@@ -56,42 +51,40 @@ function renderHeader() {
           </a>
         </div>
       </div>
-    </div>`;
+    </div>`);
 }
 
-/* ---------- Bottom navigation (mobile, one-handed use) ---------- */
+/* Bottom navigation for one-handed phone use */
 function renderBottomNav() {
-  const nav = document.createElement("nav");
-  nav.className = "bottom-nav";
-  nav.setAttribute("aria-label", "Mobile");
   const item = (href, icon, iconActive, label, page, badge = "") =>
     `<a href="${pageUrl(href)}" class="${PAGE === page ? "active" : ""}"${PAGE === page ? ' aria-current="page"' : ""}>
        <span class="bn-icon"><i class="bx ${PAGE === page ? iconActive : icon}" aria-hidden="true"></i>${badge}</span>
        <span>${label}</span>
      </a>`;
-  nav.innerHTML =
-    item("index.html", "bx-home-alt", "bxs-home", "Beranda", "home") +
-    item("catalog.html", "bx-grid-alt", "bxs-grid-alt", "Katalog", "catalog") +
-    item("wishlist.html", "bx-heart", "bxs-heart", "Wishlist", "wishlist", '<span class="badge" data-wish-count hidden></span>') +
-    item("cart.html", "bx-shopping-bag", "bxs-shopping-bag", "Keranjang", "cart", '<span class="badge" data-cart-count hidden></span>') +
-    item("about.html", "bx-store-alt", "bxs-store-alt", "Info Toko", "about");
-  document.body.appendChild(nav);
+  $("<nav>", { "class": "bottom-nav", "aria-label": "Navigasi bawah" })
+    .html(
+      item("index.html", "bx-home-alt", "bxs-home", "Beranda", "home") +
+      item("catalog.html", "bx-grid-alt", "bxs-grid-alt", "Katalog", "catalog") +
+      item("wishlist.html", "bx-heart", "bxs-heart", "Wishlist", "wishlist", '<span class="badge" data-wish-count hidden></span>') +
+      item("cart.html", "bx-shopping-bag", "bxs-shopping-bag", "Keranjang", "cart", '<span class="badge" data-cart-count hidden></span>') +
+      item("about.html", "bx-store-alt", "bxs-store-alt", "Info Toko", "about"))
+    .appendTo("body");
 }
 
-/* ---------- Floating WhatsApp button ---------- */
+/* Floating WhatsApp button */
 function renderFloatingWA() {
   if (PAGE === "admin" || PAGE === "cart") return;
-  const a = document.createElement("a");
-  a.className = "wa-float";
-  a.target = "_blank";
-  a.rel = "noopener";
-  a.innerHTML = '<i class="bx bxl-whatsapp" aria-hidden="true"></i>';
-  a.href = WA.link(WA.generalMessage());
-  a.setAttribute("aria-label", "Chat WhatsApp");
-  document.body.appendChild(a);
+  $("<a>", {
+    "class": "wa-float",
+    href: WA.link(WA.generalMessage()),
+    target: "_blank",
+    rel: "noopener",
+    "aria-label": "Chat WhatsApp",
+    html: '<i class="bx bxl-whatsapp" aria-hidden="true"></i>'
+  }).appendTo("body");
 }
 
-/* ---------- Footer ---------- */
+/* Footer */
 function socialLinks() {
   const links = [
     { href: WA.link(WA.generalMessage()), icon: "bxl-whatsapp", label: "WhatsApp " + STORE.whatsappDisplay },
@@ -103,10 +96,9 @@ function socialLinks() {
 }
 
 function renderFooter() {
-  const el = document.getElementById("site-footer");
-  if (!el) return;
-  el.className = "site-footer";
-  el.innerHTML = `
+  const $footer = $("#site-footer");
+  if (!$footer.length) return;
+  $footer.addClass("site-footer").html(`
     <div class="container footer-grid">
       <div>
         <a href="${pageUrl(`index.html`)}" class="brand brand-footer">
@@ -136,83 +128,75 @@ function renderFooter() {
     </div>
     <div class="container footer-bottom">
       <span>© ${new Date().getFullYear()} ${STORE.name}. <span>Hak cipta dilindungi.</span></span>
-      <span>Prototipe proyek HCI — Kelompok 3</span>
-    </div>`;
+    </div>`);
 }
 
-/* ---------- Badges ---------- */
+/* Cart and wishlist badges */
 function updateBadges() {
   let cart = 0, wish = 0;
   try { cart = Cart.count(); wish = Wishlist.count(); } catch (e) { /* ignore */ }
-  document.querySelectorAll("[data-cart-count]").forEach(b => { b.textContent = cart > 99 ? "99+" : cart; b.hidden = cart === 0; });
-  document.querySelectorAll("[data-wish-count]").forEach(b => { b.textContent = wish; b.hidden = wish === 0; });
+  $("[data-cart-count]").text(cart > 99 ? "99+" : String(cart)).prop("hidden", cart === 0);
+  $("[data-wish-count]").text(String(wish)).prop("hidden", wish === 0);
 }
 
-/* ---------- Toast (announced to screen readers) ---------- */
+/* Toast, announced to screen readers */
 let toastTimer;
 function toast(message, icon = "bx-check-circle") {
-  let el = document.getElementById("toast");
-  if (!el) {
-    el = document.createElement("div");
-    el.id = "toast";
-    el.className = "toast";
-    el.setAttribute("role", "status");
-    el.setAttribute("aria-live", "polite");
-    document.body.appendChild(el);
+  let $toast = $("#toast");
+  if (!$toast.length) {
+    $toast = $("<div>", { id: "toast", "class": "toast", role: "status", "aria-live": "polite" }).appendTo("body");
   }
-  el.innerHTML = `<i class="bx ${icon}" aria-hidden="true"></i><span>${escapeHTML(message)}</span>`;
-  el.classList.add("show");
+  $toast.html(`<i class="bx ${icon}" aria-hidden="true"></i><span>${escapeHTML(message)}</span>`).addClass("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+  toastTimer = setTimeout(() => $toast.removeClass("show"), 2600);
 }
 
-/* ---------- Modal ---------- */
+/* Dialog */
+/** Opens a dialog and returns its overlay as a jQuery object. */
 function openModal(html, { labelledBy } = {}) {
   closeModal();
   const lastFocus = document.activeElement;
-  const overlay = document.createElement("div");
-  overlay.className = "modal-overlay";
-  overlay.innerHTML = `<div class="modal" role="dialog" aria-modal="true" ${labelledBy ? `aria-labelledby="${labelledBy}"` : ""}>
-      <button type="button" class="icon-btn modal-close" aria-label="Close"><i class="bx bx-x" aria-hidden="true"></i></button>
-      ${html}
-    </div>`;
-  document.body.appendChild(overlay);
-  document.body.classList.add("no-scroll");
-  const close = () => { closeModal(); lastFocus && lastFocus.focus(); };
-  overlay.addEventListener("click", e => { if (e.target === overlay) close(); });
-  overlay.querySelector(".modal-close").addEventListener("click", close);
-  overlay._onKey = e => { if (e.key === "Escape") close(); };
-  document.addEventListener("keydown", overlay._onKey);
+  const $overlay = $(`<div class="modal-overlay">
+      <div class="modal" role="dialog" aria-modal="true" ${labelledBy ? `aria-labelledby="${labelledBy}"` : ""}>
+        <button type="button" class="icon-btn modal-close" aria-label="Tutup"><i class="bx bx-x" aria-hidden="true"></i></button>
+        ${html}
+      </div>
+    </div>`).appendTo("body");
+  $("body").addClass("no-scroll");
+
+  const close = () => { closeModal(); if (lastFocus) lastFocus.focus(); };
+  $overlay.on("click", e => { if (e.target === $overlay[0]) close(); });
+  $overlay.find(".modal-close").on("click", close);
+  $(document).on("keydown.modal", e => { if (e.key === "Escape") close(); });
+
   requestAnimationFrame(() => {
-    overlay.classList.add("show");
-    overlay.querySelector(".modal-close").focus();
+    $overlay.addClass("show");
+    $overlay.find(".modal-close").trigger("focus");
   });
-  return overlay;
+  return $overlay;
 }
 function closeModal() {
-  document.querySelectorAll(".modal-overlay").forEach(o => {
-    document.removeEventListener("keydown", o._onKey);
-    o.remove();
-  });
-  document.body.classList.remove("no-scroll");
+  $(document).off("keydown.modal");
+  $(".modal-overlay").remove();
+  $("body").removeClass("no-scroll");
 }
 
-/* ---------- Size guide modal ---------- */
+/* Size guide dialog */
 function openSizeGuide() {
   const cm = n => String(n).replace(".", ",");
   const rows = SIZE_GUIDE.map(r => `<tr><th scope="row">${r.size}</th><td>${r.age}</td><td>${cm(r.shirtLength)}</td><td>${cm(r.chest)}</td><td>${cm(r.pantsLength)}</td><td>${formatRupiah(r.price)}</td><td>${formatRupiah(r.dozenPrice)}</td></tr>`).join("");
   openModal(`
-    <h2 id="sg-title" class="modal-title"><i class="bx bx-ruler" aria-hidden="true"></i> Panduan Ukuran</h2>
+    <h2 id="sg-title" class="modal-title">Panduan ukuran</h2>
     <div class="table-wrap">
       <table class="size-table">
         <thead><tr><th scope="col">Ukuran</th><th scope="col">Estimasi usia (th)</th><th scope="col">Panjang baju</th><th scope="col">Lebar dada</th><th scope="col">Panjang celana</th><th scope="col">Harga / set</th><th scope="col">Harga / lusin</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
     </div>
-    <p class="muted small"><i class="bx bx-info-circle" aria-hidden="true"></i> Ukuran dalam cm, dapat berbeda ±1–2 cm karena proses produksi. Usia hanya estimasi — setiap anak berbeda, berpatokan pada ukuran yang tersedia.</p>`, { labelledBy: "sg-title" });
+    <p class="muted small">Ukuran dalam cm dan bisa berbeda ±1–2 cm karena proses produksi. Usia hanya perkiraan karena setiap anak berbeda, jadi pilih berdasarkan ukuran di tabel.</p>`, { labelledBy: "sg-title" });
 }
 
-/* ---------- Product card ---------- */
+/* Product card */
 /** Price block. With a size: that size's price; without: "Mulai" + lowest price over the product's sizes. */
 function priceHTML(p, { large = false, size = null } = {}) {
   const onSale = p.status === "sale" && p.discountPct > 0;
@@ -263,7 +247,7 @@ function productCard(p) {
   </article>`;
 }
 
-/* ---------- Empty & error states ---------- */
+/* Empty and error states */
 function emptyState(icon, title, text, actionHTML = "") {
   return `<div class="empty-state">
     <div class="empty-icon"><i class="bx ${icon}" aria-hidden="true"></i></div>
@@ -273,16 +257,38 @@ function emptyState(icon, title, text, actionHTML = "") {
   </div>`;
 }
 
+/** Replaces a container (element or jQuery object) with the "failed to load" message. */
 function errorState(container) {
-  container.innerHTML = `<div class="empty-state error-state" role="alert">
+  $(container).html(`<div class="empty-state error-state" role="alert">
     <div class="empty-icon"><i class="bx bx-error-circle" aria-hidden="true"></i></div>
     <h2>Produk gagal dimuat</h2>
     <p>Terjadi masalah saat memuat data produk. Coba muat ulang halaman.</p>
-    <button type="button" class="btn btn-primary" onclick="location.reload()"><i class="bx bx-refresh" aria-hidden="true"></i> Coba lagi</button>
-  </div>`;
+    <button type="button" class="btn btn-primary" data-reload><i class="bx bx-refresh" aria-hidden="true"></i> Coba lagi</button>
+  </div>`);
+}
+$(document).on("click", "[data-reload]", () => location.reload());
+
+/* Form validation display (jQuery Validation Plugin) */
+/** Shared options: errors show in each field's own .error message, and the field gets the .invalid style. */
+const FIELD_VALIDATION = {
+  focusInvalid: false,
+  showErrors(errorMap) {
+    this.currentElements.each((_, el) => {
+      const message = errorMap[el.name];
+      const $field = $(el).closest(".field");
+      $field.toggleClass("invalid", Boolean(message));
+      $(el).attr("aria-invalid", message ? "true" : "false");
+      if (message) $field.find(".error > span").text(message);
+    });
+  }
+};
+if ($.validator) {
+  $.extend($.validator.messages, { required: "Wajib diisi" });
 }
 
-/* Image fallback: replaces broken product photos with a placeholder */
+/* Image fallback: replaces broken product photos with a placeholder.
+   Image "error" events do not bubble and jQuery cannot listen in the capture phase,
+   so this one listener stays native. */
 document.addEventListener("error", e => {
   const img = e.target;
   if (img.tagName === "IMG" && img.hasAttribute("data-fallback") && !img.dataset.failed) {
@@ -293,21 +299,18 @@ document.addEventListener("error", e => {
 }, true);
 
 /* Wishlist heart buttons anywhere on the page */
-document.addEventListener("click", e => {
-  const btn = e.target.closest("[data-wish]");
-  if (!btn) return;
+$(document).on("click", "[data-wish]", function (e) {
   e.preventDefault();
-  const added = Wishlist.toggle(btn.dataset.wish);
-  document.querySelectorAll(`[data-wish="${btn.dataset.wish}"]`).forEach(b => {
-    b.classList.toggle("on", added);
-    b.setAttribute("aria-pressed", added);
-    b.setAttribute("aria-label", (added ? "Hapus dari wishlist" : "Tambah ke wishlist"));
-    b.querySelector("i").className = `bx ${added ? "bxs-heart" : "bx-heart"}`;
-  });
+  const id = $(this).attr("data-wish");
+  const added = Wishlist.toggle(id);
+  $(`[data-wish="${id}"]`)
+    .toggleClass("on", added)
+    .attr({ "aria-pressed": String(added), "aria-label": added ? "Hapus dari wishlist" : "Tambah ke wishlist" })
+    .find("i").attr("class", `bx ${added ? "bxs-heart" : "bx-heart"}`);
   toast((added ? "Disimpan ke wishlist" : "Dihapus dari wishlist"), added ? "bxs-heart" : "bx-heart");
 });
 
-/* ---------- Boot ---------- */
+/* Start-up */
 function initLayout() {
   renderHeader();
   renderFooter();
@@ -316,8 +319,7 @@ function initLayout() {
   updateBadges();
 }
 
-document.addEventListener("cartchange", updateBadges);
-document.addEventListener("wishlistchange", updateBadges);
-window.addEventListener("storage", updateBadges); // sync across tabs
+$(document).on("cartchange wishlistchange", updateBadges);
+$(window).on("storage", updateBadges); // sync across tabs
 
 initLayout();
