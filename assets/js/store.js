@@ -12,6 +12,10 @@ const KEYS = {
 const IN_PAGES_DIR = /\/pages\/[^/]*$/.test(location.pathname);
 const ROOT = IN_PAGES_DIR ? "../" : "";
 
+/* The admin page is for the owner, so it ships only with a local copy of the site.
+   The published build leaves its files out, and the footer link is hidden here to match. */
+const IS_LOCAL = ["localhost", "127.0.0.1", "[::1]", ""].includes(location.hostname);
+
 /** Link to a page, e.g. pageUrl("catalog.html?size=3-4") or pageUrl("index.html"). */
 function pageUrl(name) {
   if (name === "index.html" || name.startsWith("index.html")) return ROOT + name;
