@@ -1,25 +1,19 @@
-/* =========================================================
-   MELIBOO — Cart & guest checkout → pre-filled WhatsApp message
-   Customer details are NOT stored in the browser; they are only
-   used to build the WhatsApp message (and the order log for the
-   admin prototype, on this device only).
-   ========================================================= */
+/* Cart and guest checkout, sent as a pre-filled WhatsApp message.
+   Customer details only build that message and the prototype order log on this device. */
 
-const $ = id => document.getElementById(id);
-const root = $("cart-root");
+const $root = $("#cart-root");
 let built = false;
 
 function cartItemHTML(l) {
   const p = l.product;
   const url = pageUrl(`product.html?id=${encodeURIComponent(p.id)}`);
   const key = `${p.id}|${l.size}`;
-  const note = "";
-  const soldNote = p.status === "sold" ? `<p class="ci-note" style="color:var(--danger)"><i class="bx bx-error-circle" aria-hidden="true"></i>Stok habis</p>` : "";
+  const soldNote = p.status === "sold" ? `<p class="ci-note ci-note-sold"><i class="bx bx-error-circle" aria-hidden="true"></i>Stok habis</p>` : "";
 
   return `<li class="cart-item">
     <a href="${url}" tabindex="-1" aria-hidden="true"><img src="${escapeHTML(asset(p.images && p.images[0]))}" alt="" width="84" height="112" data-fallback></a>
     <div>
-      <div style="display:flex;justify-content:space-between;gap:6px">
+      <div class="ci-top">
         <div>
           <h3><a href="${url}">${escapeHTML(p.name)}</a></h3>
           <p class="ci-meta">Ukuran: ${sizeLabel(l.size)}</p>
@@ -34,36 +28,36 @@ function cartItemHTML(l) {
         </div>
         <div class="ci-price">${formatRupiah(l.lineTotal)}<small>${l.qty} × ${formatRupiah(l.unit)}</small></div>
       </div>
-      ${note}${soldNote}
+      ${soldNote}
     </div>
   </li>`;
 }
 
 function shippingOptions(selected) {
-  return `<option value="">— Pilih —</option>` + Object.keys(LABELS.shippingGroup).map(g =>
+  return `<option value="">Pilih pengiriman</option>` + Object.keys(LABELS.shippingGroup).map(g =>
     `<optgroup label="${LABELS.shippingGroup[g]}">${STORE.shipping.filter(s => s.group === g)
       .map(s => `<option value="${s.id}" ${selected === s.id ? "selected" : ""}>${escapeHTML(s.name)}</option>`).join("")}</optgroup>`).join("");
 }
 function paymentOptions(selected) {
-  return `<option value="">— Pilih —</option>` + STORE.payments
+  return `<option value="">Pilih metode pembayaran</option>` + STORE.payments
     .map(p => `<option value="${p.id}" ${selected === p.id ? "selected" : ""}>${escapeHTML(p.name)}</option>`).join("");
 }
 
 /* Build the static layout once (so typed form values survive re-renders) */
 function buildLayout() {
-  root.innerHTML = `
+  $root.html(`
     <div class="cart-layout">
       <section aria-labelledby="items-title">
         <h2 id="items-title" class="visually-hidden">Keranjang</h2>
         <ul class="cart-list" id="cart-list"></ul>
-        <a href="${pageUrl(`catalog.html`)}" class="btn btn-ghost" style="margin-top:8px"><i class="bx bx-left-arrow-alt" aria-hidden="true"></i> <span>Lanjut belanja</span></a>
+        <a href="${pageUrl(`catalog.html`)}" class="btn btn-ghost continue-link"><i class="bx bx-left-arrow-alt" aria-hidden="true"></i> <span>Lanjut belanja</span></a>
       </section>
 
       <div class="summary-wrap">
         <div class="summary" id="summary" aria-live="polite"></div>
 
-        <form class="summary" id="checkout-form" novalidate style="margin-top:16px" aria-labelledby="co-title">
-          <h2 id="co-title" style="font-size:1.2rem"><i class="bx bx-user" aria-hidden="true"></i> <span>Data Pemesan</span></h2>
+        <form class="summary checkout-form" id="checkout-form" novalidate aria-labelledby="co-title">
+          <h2 id="co-title">Data pemesan</h2>
           <p class="muted small">Tanpa login. Data hanya dipakai untuk membuat pesan WhatsApp.</p>
           <div class="form-alert" id="form-alert" role="alert" hidden><i class="bx bx-error-circle" aria-hidden="true"></i><span>Mohon lengkapi data yang ditandai</span></div>
 
@@ -116,35 +110,33 @@ function buildLayout() {
           <p class="note"><i class="bx bx-lock-alt" aria-hidden="true"></i><span>Data Anda tidak disimpan di server. Pesanan dikirim langsung ke WhatsApp Meliboo.</span></p>
         </form>
       </div>
-    </div>`;
+    </div>`);
   built = true;
   fillSelects();
   bindForm();
 }
 
 function fillSelects() {
-  const s = $("c-shipping"), p = $("c-payment");
-  const sv = s.value, pv = p.value;
-  s.innerHTML = shippingOptions(sv);
-  p.innerHTML = paymentOptions(pv);
+  const $shipping = $("#c-shipping"), $payment = $("#c-payment");
+  $shipping.html(shippingOptions($shipping.val()));
+  $payment.html(paymentOptions($payment.val()));
   updatePickupState();
   updatePayDetail();
 }
 
-function isPickup() { return $("c-shipping").value === "pickup"; }
+function isPickup() { return $("#c-shipping").val() === "pickup"; }
 
 function updatePickupState() {
   const pickup = isPickup();
-  $("addr-req").hidden = pickup;
-  $("city-req").hidden = pickup;
-  $("c-address-hint").textContent = pickup ? "Alamat tidak wajib untuk ambil di toko" : "Jalan, no. rumah, RT/RW, kelurahan, kecamatan";
+  $("#addr-req, #city-req").prop("hidden", pickup);
+  $("#c-address-hint").text(pickup ? "Alamat tidak wajib untuk ambil di toko" : "Jalan, no. rumah, RT/RW, kelurahan, kecamatan");
 }
 function updatePayDetail() {
-  const pay = STORE.payments.find(x => x.id === $("c-payment").value);
-  $("pay-detail").textContent = pay ? pay.detail : "";
+  const pay = STORE.payments.find(x => x.id === $("#c-payment").val());
+  $("#pay-detail").text(pay ? pay.detail : "");
 }
 
-/* ---------- Render list + summary ---------- */
+/* Cart list and summary */
 function render() {
   let summary;
   try {
@@ -152,153 +144,151 @@ function render() {
   } catch (e) {
     console.error(e);
     built = false;
-    errorState(root);
+    errorState($root);
     return;
   }
 
-  $("clear-cart").hidden = summary.lines.length === 0;
+  $("#clear-cart").prop("hidden", summary.lines.length === 0);
 
   if (!summary.lines.length) {
     built = false;
-    root.innerHTML = emptyState("bx-shopping-bag", "Keranjang masih kosong", "Yuk pilih baju lucu untuk si kecil!",
-      `<a href="${pageUrl(`catalog.html`)}" class="btn btn-primary"><i class="bx bx-grid-alt" aria-hidden="true"></i> Lihat Katalog</a>`);
+    $root.html(emptyState("bx-shopping-bag", "Keranjang masih kosong", "Yuk pilih baju lucu untuk si kecil!",
+      `<a href="${pageUrl(`catalog.html`)}" class="btn btn-primary">Lihat katalog</a>`));
     return;
   }
   if (!built) buildLayout();
 
-  $("cart-list").innerHTML = summary.lines.map(cartItemHTML).join("");
-  $("summary").innerHTML = `
+  $("#cart-list").html(summary.lines.map(cartItemHTML).join(""));
+  $("#summary").html(`
     <div class="summary-row"><span>Subtotal (${summary.count} item)</span><strong>${formatRupiah(summary.total + summary.savings)}</strong></div>
     ${summary.savings > 0 ? `<div class="summary-row save"><span><i class="bx bx-purchase-tag" aria-hidden="true"></i> Hemat</span><span>−${formatRupiah(summary.savings)}</span></div>` : ""}
     <div class="summary-row total"><span>Total</span><span>${formatRupiah(summary.total)}</span></div>
-    <p class="note"><i class="bx bx-info-circle" aria-hidden="true"></i>Belum termasuk ongkir. Ongkir dikonfirmasi admin lewat WhatsApp.</p>`;
+    <p class="note"><i class="bx bx-info-circle" aria-hidden="true"></i>Belum termasuk ongkir. Ongkir dikonfirmasi admin lewat WhatsApp.</p>`);
 }
 
-/* ---------- Cart interactions (event delegation) ---------- */
-root.addEventListener("click", e => {
-  const btn = e.target.closest("[data-remove],[data-inc],[data-dec]");
-  if (!btn) return;
-  const key = btn.dataset.remove || btn.dataset.inc || btn.dataset.dec;
+/* Cart item buttons and quantity inputs (delegated) */
+$root.on("click", "[data-remove], [data-inc], [data-dec]", function () {
+  const $btn = $(this);
+  const action = $btn.is("[data-remove]") ? "remove" : $btn.is("[data-inc]") ? "inc" : "dec";
+  const key = $btn.attr(`data-${action}`);
   const [id, size] = key.split("|");
   const item = Cart.items().find(i => i.id === id && i.size === size);
   if (!item) return;
-  if (btn.dataset.remove) { Cart.remove(id, size); toast("Dihapus dari keranjang", "bx-trash"); }
-  else if (btn.dataset.inc) Cart.setQty(id, size, item.qty + 1);
+  if (action === "remove") { Cart.remove(id, size); toast("Dihapus dari keranjang", "bx-trash"); }
+  else if (action === "inc") Cart.setQty(id, size, item.qty + 1);
   else if (item.qty > 1) Cart.setQty(id, size, item.qty - 1);
   else { Cart.remove(id, size); toast("Dihapus dari keranjang", "bx-trash"); }
   render();
   // keep focus on the same control for keyboard users
-  const again = root.querySelector(`[data-${btn.dataset.inc ? "inc" : "dec"}="${key}"]`);
-  if (again && !btn.dataset.remove) again.focus();
+  if (action !== "remove") $root.find(`[data-${action}="${key}"]`).trigger("focus");
 });
-root.addEventListener("change", e => {
-  const input = e.target.closest("[data-qty]");
-  if (!input) return;
-  const [id, size] = input.dataset.qty.split("|");
-  Cart.setQty(id, size, Math.max(0, parseInt(input.value, 10) || 0));
+$root.on("change", "[data-qty]", function () {
+  const [id, size] = $(this).attr("data-qty").split("|");
+  Cart.setQty(id, size, Math.max(0, parseInt($(this).val(), 10) || 0));
   render();
 });
 
-$("clear-cart").addEventListener("click", () => {
+$("#clear-cart").on("click", () => {
   if (confirm("Kosongkan semua isi keranjang?")) { Cart.clear(); render(); }
 });
 
-/* ---------- Checkout ---------- */
-function setInvalid(id, invalid) {
-  const field = $(id).closest(".field");
-  field.classList.toggle("invalid", invalid);
-  $(id).setAttribute("aria-invalid", invalid);
-  return invalid;
-}
-
-function validate() {
-  const pickup = isPickup();
-  const v = id => $(id).value.trim();
-  const errors = [
-    setInvalid("c-name", !v("c-name")),
-    setInvalid("c-phone", !WA.isValidNumber(v("c-phone"))),
-    setInvalid("c-shipping", !v("c-shipping")),
-    setInvalid("c-address", !pickup && !v("c-address")),
-    setInvalid("c-city", !pickup && !v("c-city")),
-    setInvalid("c-postal", !!v("c-postal") && !/^\d{5}$/.test(v("c-postal")))
-  ];
-  // Cash is only possible when picking up at the store
-  const cashNotPickup = v("c-payment") === "cash" && !pickup;
-  $("c-payment-msg").textContent = cashNotPickup ? STORE.payments.find(p => p.id === "cash").detail : "Wajib diisi";
-  errors.push(setInvalid("c-payment", !v("c-payment") || cashNotPickup));
-  return !errors.some(Boolean);
-}
+/* Checkout validation (jQuery Validation Plugin) */
+$.validator.addMethod("waNumber", value => WA.isValidNumber(value), "Nomor WhatsApp tidak valid");
+$.validator.addMethod("postalCode", function (value, element) {
+  return this.optional(element) || /^\d{5}$/.test(value);
+}, "Kode pos harus 5 angka");
+// Cash is only possible when picking up at the store
+$.validator.addMethod("cashOnlyPickup", value => !(value === "cash" && !isPickup()),
+  () => STORE.payments.find(p => p.id === "cash").detail);
 
 function bindForm() {
-  const form = $("checkout-form");
-  $("c-shipping").addEventListener("change", () => { updatePickupState(); });
-  $("c-payment").addEventListener("change", updatePayDetail);
-  // Clear an error as soon as the user fixes the field
-  form.addEventListener("input", e => {
-    const f = e.target.closest(".field");
-    if (f && f.classList.contains("invalid")) { f.classList.remove("invalid"); e.target.removeAttribute("aria-invalid"); }
-  });
+  const $form = $("#checkout-form");
+  const notPickup = () => !isPickup();
 
-  form.addEventListener("submit", e => {
-    e.preventDefault();
-    if (!validate()) {
-      $("form-alert").hidden = false;
-      const firstBad = form.querySelector(".invalid input, .invalid select, .invalid textarea");
-      if (firstBad) firstBad.focus();
-      return;
+  const validator = $form.validate({
+    ...FIELD_VALIDATION,
+    normalizer: value => String(value).trim(),
+    rules: {
+      name: { required: true },
+      phone: { required: true, waNumber: true },
+      shipping: { required: true },
+      address: { required: { depends: notPickup } },
+      city: { required: { depends: notPickup } },
+      postal: { postalCode: true },
+      payment: { required: true, cashOnlyPickup: true }
+    },
+    messages: {
+      phone: { required: "Nomor WhatsApp tidak valid" }
+    },
+    invalidHandler(event, v) {
+      $("#form-alert").prop("hidden", false);
+      if (v.errorList.length) v.errorList[0].element.focus();
+    },
+    submitHandler() {
+      $("#form-alert").prop("hidden", true);
+      sendOrder();
     }
-    $("form-alert").hidden = true;
-
-    const summary = Cart.summary();
-    const ship = STORE.shipping.find(s => s.id === $("c-shipping").value);
-    const pay = STORE.payments.find(p => p.id === $("c-payment").value);
-    const customer = {
-      name: $("c-name").value.trim(),
-      phone: $("c-phone").value.trim(),
-      address: $("c-address").value.trim(),
-      city: $("c-city").value.trim(),
-      postal: $("c-postal").value.trim(),
-      shippingName: ship.name,
-      paymentName: pay.name,
-      notes: $("c-notes").value.trim()
-    };
-    const orderId = Orders.newId();
-    const message = WA.orderMessage(orderId, summary, customer);
-
-    // Prototype order log for the admin page (this device only)
-    Orders.add({
-      id: orderId,
-      date: new Date().toISOString(),
-      status: "new",
-      customer,
-      lines: summary.lines.map(l => ({ id: l.product.id, name: l.product.name, size: l.size, qty: l.qty, unit: l.unit })),
-      total: summary.total
-    });
-
-    window.open(WA.link(message), "_blank", "noopener");
-    showSentDialog(orderId, message);
   });
+
+  // Re-check fields whose rules depend on the shipping choice
+  const recheckIfInvalid = (...selectors) => selectors.forEach(sel => {
+    if ($(sel).closest(".field").hasClass("invalid")) validator.element(sel);
+  });
+  $("#c-shipping").on("change", () => { updatePickupState(); recheckIfInvalid("#c-shipping", "#c-address", "#c-city", "#c-payment"); });
+  $("#c-payment").on("change", () => { updatePayDetail(); recheckIfInvalid("#c-payment"); });
+}
+
+function sendOrder() {
+  const summary = Cart.summary();
+  const ship = STORE.shipping.find(s => s.id === $("#c-shipping").val());
+  const pay = STORE.payments.find(p => p.id === $("#c-payment").val());
+  const value = sel => $(sel).val().trim();
+  const customer = {
+    name: value("#c-name"),
+    phone: value("#c-phone"),
+    address: value("#c-address"),
+    city: value("#c-city"),
+    postal: value("#c-postal"),
+    shippingName: ship.name,
+    paymentName: pay.name,
+    notes: value("#c-notes")
+  };
+  const orderId = Orders.newId();
+  const message = WA.orderMessage(orderId, summary, customer);
+
+  // Prototype order log for the admin page (this device only)
+  Orders.add({
+    id: orderId,
+    date: new Date().toISOString(),
+    status: "new",
+    customer,
+    lines: summary.lines.map(l => ({ id: l.product.id, name: l.product.name, size: l.size, qty: l.qty, unit: l.unit })),
+    total: summary.total
+  });
+
+  window.open(WA.link(message), "_blank", "noopener");
+  showSentDialog(orderId, message);
 }
 
 function showSentDialog(orderId, message) {
-  const m = openModal(`
-    <div style="text-align:center">
-      <div class="empty-icon" style="width:72px;height:72px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:#e3f4ea;color:var(--wa);font-size:2.4rem"><i class="bx bxl-whatsapp" aria-hidden="true"></i></div>
-      <h2 id="sent-title" class="modal-title" style="justify-content:center;padding:0">Lanjutkan di WhatsApp</h2>
+  const $modal = openModal(`
+    <div class="sent-dialog">
+      <div class="sent-icon"><i class="bx bxl-whatsapp" aria-hidden="true"></i></div>
+      <h2 id="sent-title" class="modal-title">Lanjutkan di WhatsApp</h2>
       <p class="muted">Pesanan ${orderId} sudah disiapkan di WhatsApp. Tekan "Kirim" di WhatsApp, lalu admin akan membalas dengan total ongkir dan cara bayar.</p>
-      <div style="display:grid;gap:8px;margin-top:16px">
+      <div class="sent-actions">
         <button type="button" class="btn btn-primary" id="sent-clear"><i class="bx bx-check" aria-hidden="true"></i>Sudah terkirim, kosongkan keranjang</button>
         <a class="btn btn-wa" href="${WA.link(message)}" target="_blank" rel="noopener"><i class="bx bx-redo" aria-hidden="true"></i>Buka WhatsApp lagi</a>
         <button type="button" class="btn btn-ghost" id="sent-keep">Tetap simpan keranjang</button>
       </div>
     </div>`, { labelledBy: "sent-title" });
-  m.querySelector("#sent-clear").addEventListener("click", () => {
+  $modal.find("#sent-clear").on("click", () => {
     Cart.clear();
     closeModal();
     location.href = pageUrl("index.html");
   });
-  m.querySelector("#sent-keep").addEventListener("click", closeModal);
+  $modal.find("#sent-keep").on("click", closeModal);
 }
 
-render();
-window.addEventListener("storage", render);
+$(render);
+$(window).on("storage", render);

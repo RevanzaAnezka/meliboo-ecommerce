@@ -1,6 +1,4 @@
-/* =========================================================
-   MELIBOO — Opening hours helpers (home + store info pages)
-   ========================================================= */
+/* Opening-hours helpers for the home and store info pages. */
 
 function toMinutes(hhmm) {
   const [h, m] = hhmm.split(":").map(Number);

@@ -1,9 +1,4 @@
-/* =========================================================
-   MELIBOO — Store configuration & default product data
-   ---------------------------------------------------------
-   Everything marked "TEMPLATE" is placeholder data.
-   Replace it with the real values from the store owner.
-   ========================================================= */
+/* Store details and the default product list. Edit these values to update the site. */
 
 const STORE = {
   name: "Meliboo",
@@ -15,15 +10,15 @@ const STORE = {
 
   instagram: "https://www.instagram.com/malibu.grosirbajuanak/",
   instagramHandle: "@malibu.grosirbajuanak",
-  tiktok: "",            // TEMPLATE: e.g. "https://www.tiktok.com/@malibu" (hidden when empty)
+  // Social buttons are hidden while their link is empty
+  tiktok: "",
   tiktokHandle: "",
-  facebook: "",          // TEMPLATE (hidden when empty)
+  facebook: "",
 
-  // TEMPLATE: exact floor / block / unit number
-  address: "Cipulir Mall, Lt. __ Blok __ No. __, Jl. Ciledug Raya, Cipulir, Kebayoran Lama, Jakarta Selatan 12230",
+  address: "Cipulir Mall, Jl. Ciledug Raya, Cipulir, Kebayoran Lama, Jakarta Selatan 12230",
   mapsQuery: "Cipulir Mall Kebayoran Lama Jakarta Selatan",
 
-  // TEMPLATE: opening hours. day: 0 = Sunday ... 6 = Saturday
+  // Opening hours. day: 0 = Sunday ... 6 = Saturday
   hours: [
     { day: 1, open: "08:00", close: "17:00" },
     { day: 2, open: "08:00", close: "17:00" },
@@ -61,13 +56,13 @@ const STORE = {
     { id: "other",    name: "Lainnya (tulis di catatan)", group: "other" }
   ],
 
-  // TEMPLATE: payment methods & account numbers
+  // Account numbers are shared by the admin in the WhatsApp chat, not published here
   payments: [
-    { id: "bca",     name: "Transfer BCA",     detail: "TEMPLATE 123-456-7890 a.n. Meliboo" },
-    { id: "bri",     name: "Transfer BRI",     detail: "TEMPLATE 0123-01-012345-50-1 a.n. Meliboo" },
-    { id: "mandiri", name: "Transfer Mandiri", detail: "TEMPLATE 123-00-1234567-8 a.n. Meliboo" },
+    { id: "bca",     name: "Transfer BCA",     detail: "Nomor rekening dikirim lewat WhatsApp" },
+    { id: "bri",     name: "Transfer BRI",     detail: "Nomor rekening dikirim lewat WhatsApp" },
+    { id: "mandiri", name: "Transfer Mandiri", detail: "Nomor rekening dikirim lewat WhatsApp" },
     { id: "qris",    name: "QRIS",             detail: "QRIS dikirim lewat WhatsApp" },
-    { id: "ewallet", name: "GoPay / OVO / DANA / ShopeePay", detail: "TEMPLATE 0812 9399 8989" },
+    { id: "ewallet", name: "GoPay / OVO / DANA / ShopeePay", detail: "Nomor e-wallet dikirim lewat WhatsApp" },
     { id: "cash",    name: "Tunai di toko", detail: "Hanya untuk ambil di toko" }
   ]
 };
@@ -96,7 +91,7 @@ const FAQ = [
   { q: "Apakah stok di website selalu terbaru?", a: "Stok diperbarui oleh admin secara berkala. Admin akan mengonfirmasi ketersediaan sebelum pembayaran." }
 ];
 
-/* Size chart (cm) and price list per size — from the store's size chart & price list.
+/* Size chart (cm) and price list per size, from the store's own size chart and price list.
    price      = price per piece (set) in Rp, same for every design
    dozenPrice = price per lusin (12 pcs) */
 const SIZE_GUIDE = [
@@ -127,12 +122,9 @@ const COLORS = {
   purple: "#8e44ad"
 };
 
-/* ---------------------------------------------------------
-   Default products (from the store's product photos).
-   Prices come from SIZE_GUIDE (per size, same for all designs).
-   discountPct    = % off every size while status is "sale"
-   status         = "available" | "sale" | "sold"
-   --------------------------------------------------------- */
+/* Default products, from the store's product photos. Prices come from SIZE_GUIDE.
+   discountPct: % off every size while status is "sale".
+   status: "available" | "sale" | "sold". */
 const DEFAULT_PRODUCTS = [
   {
     id: "p01",

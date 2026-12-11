@@ -1,6 +1,4 @@
-/* =========================================================
-   MELIBOO — Store info page
-   ========================================================= */
+/* Store info page: location, opening hours and FAQ. */
 
 function renderAbout() {
   const todayIdx = new Date().getDay();
@@ -14,24 +12,24 @@ function renderAbout() {
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(STORE.mapsQuery)}`;
   const embedUrl = `https://www.google.com/maps?q=${encodeURIComponent(STORE.mapsQuery)}&output=embed`;
 
-  document.getElementById("about-root").innerHTML = `
+  $("#about-root").html(`
     <section class="info-card span-2" aria-labelledby="loc-title">
-      <h2 id="loc-title"><i class="bx bx-map" aria-hidden="true"></i>Lokasi</h2>
-      <p style="margin:0">${escapeHTML(STORE.address)}</p>
-      <iframe class="map-frame" src="${embedUrl}" title="Lokasi – Meliboo" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      <h2 id="loc-title">Lokasi</h2>
+      <p class="flush">${escapeHTML(STORE.address)}</p>
+      <iframe class="map-frame" src="${embedUrl}" title="Peta lokasi Meliboo di Cipulir Mall" width="600" height="260" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
       <a class="btn btn-outline" href="${mapsUrl}" target="_blank" rel="noopener"><i class="bx bx-directions" aria-hidden="true"></i>Petunjuk arah</a>
     </section>
 
     <section class="info-card" aria-labelledby="hours-title">
-      <h2 id="hours-title"><i class="bx bx-time-five" aria-hidden="true"></i>Jam buka</h2>
+      <h2 id="hours-title">Jam buka</h2>
       ${openStatusHTML()}
       <table class="hours-table"><tbody>${hoursRows}</tbody></table>
     </section>
 
     <section class="info-card span-3" aria-labelledby="faq-title">
-      <h2 id="faq-title"><i class="bx bx-help-circle" aria-hidden="true"></i>Pertanyaan umum</h2>
+      <h2 id="faq-title">Pertanyaan umum</h2>
       ${FAQ.map(f => `<details class="faq"><summary>${f.q}</summary><p>${f.a}</p></details>`).join("")}
-    </section>`;
+    </section>`);
 }
 
-renderAbout();
+$(renderAbout);
