@@ -5,7 +5,7 @@ function renderAbout() {
   const order = [1, 2, 3, 4, 5, 6, 0];
   const hoursRows = order.map(d => {
     const h = STORE.hours.find(x => x.day === d);
-    const val = h && h.open ? `${h.open} – ${h.close}` : "Tutup";
+    const val = h && h.open ? `${h.open}–${h.close}` : "Tutup";
     return `<tr class="${d === todayIdx ? "today" : ""}"><td>${LABELS.day[d]}</td><td>${val}</td></tr>`;
   }).join("");
 

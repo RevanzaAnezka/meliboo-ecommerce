@@ -34,7 +34,7 @@ function renderHome() {
 
   // Featured products first, topped up with other available products to fill 8 slots
   let featured = products.filter(p => p.featured);
-  if (featured.length < 8) featured = featured.concat(products.filter(p => !p.featured && p.status !== "sold")).slice(0, 8);
+  if (featured.length < 8) featured = featured.concat(products.filter(p => !p.featured && p.status !== "sold"));
   $grid.html(featured.length
     ? featured.slice(0, 8).map(productCard).join("")
     : emptyState("bx-closet", "Belum ada produk", "Produk akan tampil di sini setelah ditambahkan admin."));

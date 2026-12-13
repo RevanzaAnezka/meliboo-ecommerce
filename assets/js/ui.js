@@ -21,13 +21,13 @@ function renderHeader() {
     <a class="skip-link" href="#main">Langsung ke konten</a>
     <div class="topbar">
       <div class="container topbar-inner">
-        <span><i class="bx bxl-whatsapp" aria-hidden="true"></i> Pesan mudah lewat WhatsApp</span>
-        <span><i class="bx bx-store-alt" aria-hidden="true"></i> Toko di Cipulir Mall, Jakarta</span>
+        <span><i class="bx bxl-whatsapp" aria-hidden="true"></i>Pesan mudah lewat WhatsApp</span>
+        <span><i class="bx bx-store-alt" aria-hidden="true"></i>Toko di Cipulir Mall, Jakarta</span>
       </div>
     </div>
     <div class="header-main">
       <div class="container header-inner">
-        <a href="${pageUrl(`index.html`)}" class="brand" aria-label="${STORE.name} – ${STORE.tagline}">
+        <a href="${pageUrl("index.html")}" class="brand" aria-label="${STORE.name} – ${STORE.tagline}">
           ${brandHTML()}
         </a>
         <nav class="main-nav" aria-label="Navigasi utama">
@@ -36,17 +36,17 @@ function renderHeader() {
           ${link("about.html", "Info Toko", "about")}
         </nav>
         ${PAGE === "catalog" || PAGE === "admin" ? "" : `
-        <form class="search-bar header-search" role="search" action="${pageUrl(`catalog.html`)}" method="get">
+        <form class="search-bar header-search" role="search" action="${pageUrl("catalog.html")}" method="get">
           <label for="header-q" class="visually-hidden">Cari produk</label>
           <i class="bx bx-search" aria-hidden="true"></i>
           <input type="search" id="header-q" name="q" placeholder="Cari motif: dino, CEO, teddy…" autocomplete="off">
         </form>`}
         <div class="header-actions">
-          <a href="${pageUrl(`catalog.html#search`)}" class="icon-btn hide-desktop" aria-label="Cari produk"><i class="bx bx-search" aria-hidden="true"></i></a>
-          <a href="${pageUrl(`wishlist.html`)}" class="icon-btn hide-mobile" aria-label="Wishlist">
+          <a href="${pageUrl("catalog.html#search")}" class="icon-btn hide-desktop" aria-label="Cari produk"><i class="bx bx-search" aria-hidden="true"></i></a>
+          <a href="${pageUrl("wishlist.html")}" class="icon-btn hide-mobile" aria-label="Wishlist">
             <i class="bx bx-heart" aria-hidden="true"></i><span class="badge" data-wish-count hidden></span>
           </a>
-          <a href="${pageUrl(`cart.html`)}" class="icon-btn hide-mobile" aria-label="Keranjang">
+          <a href="${pageUrl("cart.html")}" class="icon-btn hide-mobile" aria-label="Keranjang">
             <i class="bx bx-shopping-bag" aria-hidden="true"></i><span class="badge" data-cart-count hidden></span>
           </a>
         </div>
@@ -101,7 +101,7 @@ function renderFooter() {
   $footer.addClass("site-footer").html(`
     <div class="container footer-grid">
       <div>
-        <a href="${pageUrl(`index.html`)}" class="brand brand-footer">
+        <a href="${pageUrl("index.html")}" class="brand brand-footer">
           ${brandHTML()}
         </a>
         <p>Grosir pakaian anak di Cipulir Mall. Pesan mudah lewat WhatsApp.</p>
@@ -110,19 +110,19 @@ function renderFooter() {
       <div>
         <h2 class="footer-title">Tautan</h2>
         <ul class="footer-links">
-          <li><a href="${pageUrl(`catalog.html`)}">Katalog</a></li>
-          <li><a href="${pageUrl(`wishlist.html`)}">Wishlist</a></li>
-          <li><a href="${pageUrl(`cart.html`)}">Keranjang</a></li>
-          <li><a href="${pageUrl(`about.html`)}">Info Toko</a></li>
-          ${IS_LOCAL ? `<li><a href="${pageUrl(`admin.html`)}">Admin</a></li>` : ""}
+          <li><a href="${pageUrl("catalog.html")}">Katalog</a></li>
+          <li><a href="${pageUrl("wishlist.html")}">Wishlist</a></li>
+          <li><a href="${pageUrl("cart.html")}">Keranjang</a></li>
+          <li><a href="${pageUrl("about.html")}">Info Toko</a></li>
+          ${IS_LOCAL ? `<li><a href="${pageUrl("admin.html")}">Admin</a></li>` : ""}
         </ul>
       </div>
       <div>
         <h2 class="footer-title">Hubungi kami</h2>
         <ul class="footer-contact">
-          <li><i class="bx bxl-whatsapp" aria-hidden="true"></i> ${STORE.whatsappDisplay}</li>
-          <li><i class="bx bxl-instagram" aria-hidden="true"></i> ${STORE.instagramHandle}</li>
-          <li><i class="bx bx-map" aria-hidden="true"></i> <span data-store-address>${escapeHTML(STORE.address)}</span></li>
+          <li><i class="bx bxl-whatsapp" aria-hidden="true"></i>${STORE.whatsappDisplay}</li>
+          <li><i class="bx bxl-instagram" aria-hidden="true"></i>${STORE.instagramHandle}</li>
+          <li><i class="bx bx-map" aria-hidden="true"></i><span data-store-address>${escapeHTML(STORE.address)}</span></li>
         </ul>
       </div>
     </div>
@@ -221,7 +221,7 @@ function statusBadge(p) {
 
 function wishButton(p, extraClass = "") {
   const on = Wishlist.has(p.id);
-  return `<button type="button" class="wish-btn ${extraClass}${on ? " on" : ""}" data-wish="${p.id}" aria-pressed="${on}" aria-label="${(on ? "Hapus dari wishlist" : "Tambah ke wishlist")}">
+  return `<button type="button" class="wish-btn ${extraClass}${on ? " on" : ""}" data-wish="${p.id}" aria-pressed="${on}" aria-label="${on ? "Hapus dari wishlist" : "Tambah ke wishlist"}">
     <i class="bx ${on ? "bxs-heart" : "bx-heart"}" aria-hidden="true"></i></button>`;
 }
 
@@ -263,7 +263,7 @@ function errorState(container) {
     <div class="empty-icon"><i class="bx bx-error-circle" aria-hidden="true"></i></div>
     <h2>Produk gagal dimuat</h2>
     <p>Terjadi masalah saat memuat data produk. Coba muat ulang halaman.</p>
-    <button type="button" class="btn btn-primary" data-reload><i class="bx bx-refresh" aria-hidden="true"></i> Coba lagi</button>
+    <button type="button" class="btn btn-primary" data-reload><i class="bx bx-refresh" aria-hidden="true"></i>Coba lagi</button>
   </div>`);
 }
 $(document).on("click", "[data-reload]", () => location.reload());
@@ -307,7 +307,7 @@ $(document).on("click", "[data-wish]", function (e) {
     .toggleClass("on", added)
     .attr({ "aria-pressed": String(added), "aria-label": added ? "Hapus dari wishlist" : "Tambah ke wishlist" })
     .find("i").attr("class", `bx ${added ? "bxs-heart" : "bx-heart"}`);
-  toast((added ? "Disimpan ke wishlist" : "Dihapus dari wishlist"), added ? "bxs-heart" : "bx-heart");
+  toast(added ? "Disimpan ke wishlist" : "Dihapus dari wishlist", added ? "bxs-heart" : "bx-heart");
 });
 
 /* Start-up */

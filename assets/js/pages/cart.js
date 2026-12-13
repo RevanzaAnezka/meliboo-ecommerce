@@ -50,7 +50,7 @@ function buildLayout() {
       <section aria-labelledby="items-title">
         <h2 id="items-title" class="visually-hidden">Keranjang</h2>
         <ul class="cart-list" id="cart-list"></ul>
-        <a href="${pageUrl(`catalog.html`)}" class="btn btn-ghost continue-link"><i class="bx bx-left-arrow-alt" aria-hidden="true"></i> <span>Lanjut belanja</span></a>
+        <a href="${pageUrl("catalog.html")}" class="btn btn-ghost continue-link"><i class="bx bx-left-arrow-alt" aria-hidden="true"></i><span>Lanjut belanja</span></a>
       </section>
 
       <div class="summary-wrap">
@@ -64,13 +64,13 @@ function buildLayout() {
           <div class="field">
             <label for="c-name"><span>Nama lengkap</span> <span class="req" aria-hidden="true">*</span></label>
             <input type="text" id="c-name" name="name" autocomplete="name" required maxlength="80">
-            <span class="error" id="c-name-err"><i class="bx bx-error-circle" aria-hidden="true"></i><span>Wajib diisi</span></span>
+            <span class="error"><i class="bx bx-error-circle" aria-hidden="true"></i><span>Wajib diisi</span></span>
           </div>
           <div class="field">
             <label for="c-phone"><span>Nomor WhatsApp</span> <span class="req" aria-hidden="true">*</span></label>
             <input type="tel" id="c-phone" name="phone" autocomplete="tel" inputmode="tel" required maxlength="20" aria-describedby="c-phone-hint">
             <span class="hint" id="c-phone-hint">Contoh: 0812 3456 7890</span>
-            <span class="error" id="c-phone-err"><i class="bx bx-error-circle" aria-hidden="true"></i><span>Nomor WhatsApp tidak valid</span></span>
+            <span class="error"><i class="bx bx-error-circle" aria-hidden="true"></i><span>Nomor WhatsApp tidak valid</span></span>
           </div>
           <div class="field">
             <label for="c-shipping"><span>Pengiriman</span> <span class="req" aria-hidden="true">*</span></label>
@@ -99,14 +99,14 @@ function buildLayout() {
             <label for="c-payment"><span>Metode pembayaran</span> <span class="req" aria-hidden="true">*</span></label>
             <select id="c-payment" name="payment" required></select>
             <span class="hint" id="pay-detail"></span>
-            <span class="error" id="c-payment-err"><i class="bx bx-error-circle" aria-hidden="true"></i><span id="c-payment-msg">Wajib diisi</span></span>
+            <span class="error"><i class="bx bx-error-circle" aria-hidden="true"></i><span>Wajib diisi</span></span>
           </div>
           <div class="field">
             <label for="c-notes">Catatan (opsional)</label>
             <textarea id="c-notes" name="notes" maxlength="300" rows="2" placeholder="Mis. minta warna lain, kirim sore, dll."></textarea>
           </div>
 
-          <button type="submit" class="btn btn-wa btn-block"><i class="bx bxl-whatsapp" aria-hidden="true"></i> <span>Kirim pesanan via WhatsApp</span></button>
+          <button type="submit" class="btn btn-wa btn-block"><i class="bx bxl-whatsapp" aria-hidden="true"></i><span>Kirim pesanan via WhatsApp</span></button>
           <p class="note"><i class="bx bx-lock-alt" aria-hidden="true"></i><span>Data Anda tidak disimpan di server. Pesanan dikirim langsung ke WhatsApp Meliboo.</span></p>
         </form>
       </div>
@@ -153,7 +153,7 @@ function render() {
   if (!summary.lines.length) {
     built = false;
     $root.html(emptyState("bx-shopping-bag", "Keranjang masih kosong", "Yuk pilih baju lucu untuk si kecil!",
-      `<a href="${pageUrl(`catalog.html`)}" class="btn btn-primary">Lihat katalog</a>`));
+      `<a href="${pageUrl("catalog.html")}" class="btn btn-primary">Lihat katalog</a>`));
     return;
   }
   if (!built) buildLayout();

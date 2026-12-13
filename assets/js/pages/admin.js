@@ -60,7 +60,7 @@ function renderProducts() {
         <button type="button" class="btn btn-sm btn-danger" data-delete="${p.id}" aria-label="Hapus ${escapeHTML(p.name)}"><i class="bx bx-trash" aria-hidden="true"></i></button>
       </div>
     </li>`).join("")
-    : `<li>${emptyState("bx-closet", "Produk tidak ditemukan", "Coba kata kunci lain atau reset filter.")}</li>`);
+    : `<li>${emptyState("bx-closet", "Produk tidak ditemukan", "Coba kata kunci lain.")}</li>`);
   renderStats();
 }
 
@@ -137,7 +137,7 @@ function openEditor(product) {
         <div class="photo-grid" id="ed-photos"></div>
         <input type="hidden" name="photoCount" id="ed-photo-count">
         <span class="hint">Pilih foto dari galeri/kamera. Foto otomatis dikompres.</span>
-        <span class="error" id="ed-photo-err"><i class="bx bx-error-circle" aria-hidden="true"></i>Tambahkan minimal 1 foto</span>
+        <span class="error" id="ed-photo-err"><i class="bx bx-error-circle" aria-hidden="true"></i><span>Tambahkan minimal 1 foto</span></span>
       </div>
 
       ${field("ed-name", "Nama produk", `<input type="text" id="ed-name" name="name" value="${escapeHTML(p.name)}" required maxlength="80">`, true)}
@@ -151,7 +151,7 @@ function openEditor(product) {
         <legend class="label">Ukuran tersedia <span class="req" aria-hidden="true">*</span></legend>
         <div class="filter-options">${SIZES.map(s => `<label class="check-pill"><input type="checkbox" name="ed-size" value="${s}" ${p.sizes.includes(s) ? "checked" : ""}><span>${sizeLabel(s)}</span></label>`).join("")}</div>
         <span class="hint">Harga mengikuti daftar harga per ukuran (data.js → SIZE_GUIDE).</span>
-        <span class="error"><i class="bx bx-error-circle" aria-hidden="true"></i>Pilih minimal 1 ukuran</span>
+        <span class="error"><i class="bx bx-error-circle" aria-hidden="true"></i><span>Pilih minimal 1 ukuran</span></span>
       </fieldset>
 
       <fieldset class="field">
@@ -166,7 +166,7 @@ function openEditor(product) {
         <div class="field">
           <label for="ed-sale">Diskon (%) <span class="req" aria-hidden="true">*</span></label>
           <input type="number" id="ed-sale" name="discountPct" inputmode="numeric" min="1" max="90" step="1" value="${p.discountPct || ""}">
-          <span class="error"><i class="bx bx-error-circle" aria-hidden="true"></i>Isi diskon antara 1 dan 90%</span>
+          <span class="error"><i class="bx bx-error-circle" aria-hidden="true"></i><span>Isi diskon antara 1 dan 90%</span></span>
         </div>
       </div>
 
@@ -219,6 +219,11 @@ function openEditor(product) {
       name: { required: true, normalizer: value => value.trim() },
       "ed-size": { required: true },
       discountPct: { required: { depends: isSale }, range: { param: [1, 90], depends: isSale } }
+    },
+    messages: {
+      photoCount: "Tambahkan minimal 1 foto",
+      "ed-size": "Pilih minimal 1 ukuran",
+      discountPct: "Isi diskon antara 1 dan 90%"
     },
     invalidHandler(event, validator) {
       if (!validator.errorList.length) return;
@@ -337,7 +342,6 @@ $("#reset-data").on("click", () => {
 function renderAll() {
   renderProducts();
   renderOrders();
-  renderStats();
 }
 $(() => {
   initTabs();

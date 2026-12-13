@@ -16,5 +16,5 @@ function openStatus(now = new Date()) {
 function openStatusHTML() {
   const { open, today } = openStatus();
   const hours = today && today.open ? ` · ${today.open}–${today.close}` : "";
-  return `<span class="open-status ${open ? "open" : "closed"}"><i class="bx ${open ? "bx-time-five" : "bx-moon"}" aria-hidden="true"></i> ${(open ? "Buka sekarang" : "Tutup sekarang")}${hours}</span>`;
+  return `<span class="open-status ${open ? "open" : "closed"}"><i class="bx ${open ? "bx-time-five" : "bx-moon"}" aria-hidden="true"></i>${open ? "Buka sekarang" : "Tutup sekarang"}${hours}</span>`;
 }

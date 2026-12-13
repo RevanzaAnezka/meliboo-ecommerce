@@ -154,7 +154,7 @@ function renderResults() {
   $("#product-grid").html(list.length
     ? list.map(productCard).join("")
     : emptyState("bx-search-alt", "Produk tidak ditemukan", "Coba kata kunci lain atau reset filter.",
-        `<button type="button" class="btn btn-primary" data-reset-filters><i class="bx bx-reset" aria-hidden="true"></i> Reset filter</button>`));
+        `<button type="button" class="btn btn-primary" data-reset-filters><i class="bx bx-reset" aria-hidden="true"></i>Reset filter</button>`));
   $("#search-clear").prop("hidden", !state.q);
 }
 

@@ -18,14 +18,13 @@ const IS_LOCAL = ["localhost", "127.0.0.1", "[::1]", ""].includes(location.hostn
 
 /** Link to a page, e.g. pageUrl("catalog.html?size=3-4") or pageUrl("index.html"). */
 function pageUrl(name) {
-  if (name === "index.html" || name.startsWith("index.html")) return ROOT + name;
+  if (name.startsWith("index.html")) return ROOT + name;
   return (IN_PAGES_DIR ? "" : "pages/") + name;
 }
 
 /** Resolves a stored asset path (e.g. "assets/images/products/x.jpg") from the current page. */
 function asset(path) {
   if (!path || /^(data:|blob:|https?:|\/|\.\.\/)/.test(path)) return path || "";
-  if (path.startsWith("images/")) path = "assets/" + path; // data saved before the assets/ folder
   return ROOT + path;
 }
 
@@ -46,9 +45,6 @@ function writeJSON(key, value) {
 /* Formatting */
 function formatRupiah(n) {
   return "Rp" + Math.round(Number(n) || 0).toLocaleString("id-ID");
-}
-function formatNumber(n) {
-  return Math.round(Number(n) || 0).toLocaleString("id-ID");
 }
 /** "S" -> "S (2–3 th)" */
 function sizeLabel(size) {
@@ -71,9 +67,7 @@ const Products = {
     }
     const list = JSON.parse(raw);
     if (!Array.isArray(list)) throw new Error("Product data is not a list");
-    // Older saved data used { id, en } text; keep only the Indonesian part
-    const plain = v => (v && typeof v === "object" ? v.id || "" : v || "");
-    return list.map(p => normalizeProduct({ ...p, fabric: plain(p.fabric), description: plain(p.description) }));
+    return list.map(normalizeProduct);
   },
   get(id) {
     return this.all().find(p => p.id === id) || null;
@@ -111,20 +105,13 @@ const Products = {
   minPrice(p) {
     const prices = (p.sizes || []).map(s => this.unitPrice(p, s)).filter(Boolean);
     return prices.length ? Math.min(...prices) : 0;
-  },
-  isAvailable(p) {
-    return p && p.status !== "sold";
   }
 };
 
-/** Upgrades products saved with the old format (age sizes "1-2", per-product prices). */
+/** Keeps only known sizes (all sizes if none are left) and makes the discount a number. */
 function normalizeProduct(p) {
-  let sizes = (p.sizes || []).filter(s => SIZES.includes(s));
-  if (!sizes.length) sizes = [...SIZES];
-  let discountPct = Number(p.discountPct) || 0;
-  if (!discountPct && p.salePrice && p.price) discountPct = Math.round((1 - p.salePrice / p.price) * 100);
-  const { price, salePrice, wholesalePrice, wholesaleMin, ...rest } = p;
-  return { ...rest, sizes, discountPct };
+  const sizes = (p.sizes || []).filter(s => SIZES.includes(s));
+  return { ...p, sizes: sizes.length ? sizes : [...SIZES], discountPct: Number(p.discountPct) || 0 };
 }
 
 /* Cart. Each item is { id, size, qty }. */
@@ -166,7 +153,7 @@ const Cart = {
     let total = 0, normalTotal = 0, count = 0;
     this.items().forEach(item => {
       const p = products.find(x => x.id === item.id);
-      if (!p || !SIZES.includes(item.size)) return; // product deleted, or a size from the old size list
+      if (!p || !SIZES.includes(item.size)) return; // product was deleted, or the size is unknown
       const line = { ...item, product: p };
       line.unit = Products.unitPrice(p, item.size);
       line.lineTotal = line.unit * line.qty;

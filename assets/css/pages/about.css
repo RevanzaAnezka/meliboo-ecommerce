@@ -2,7 +2,7 @@
 
 .about-hero {
   display: flex; gap: 18px; align-items: center; margin-top: 12px;
-  padding: 18px 22px; border-radius: var(--radius); background: #fff; border: 1px solid var(--line);
+  padding: 18px 22px; border-radius: var(--radius); background: var(--white); border: 1px solid var(--line);
 }
 .about-hero img { flex: 0 0 auto; width: 72px; height: 72px; }
 .about-lead { margin: 0 0 4px; font-size: 1.05rem; color: var(--text); line-height: 1.5; }

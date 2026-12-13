@@ -31,39 +31,39 @@ const STORE = {
 
   // Shipping options shown at checkout
   shipping: [
-    { id: "pickup",   name: "Ambil di toko (Cipulir Mall)", group: "store" },
-    { id: "gosend",   name: "GoSend Instant (Gojek)",  group: "instant" },
-    { id: "gosend-sd",name: "GoSend Same Day (Gojek)", group: "instant" },
-    { id: "grab",     name: "GrabExpress",  group: "instant" },
-    { id: "maxim",    name: "Maxim Delivery", group: "instant" },
-    { id: "lalamove", name: "Lalamove",     group: "instant" },
-    { id: "paxel",    name: "Paxel",        group: "instant" },
-    { id: "jne",      name: "JNE",          group: "courier" },
-    { id: "jnt",      name: "J&T Express",  group: "courier" },
-    { id: "jnt-cargo",name: "J&T Cargo",    group: "courier" },
-    { id: "sicepat",  name: "SiCepat",      group: "courier" },
-    { id: "anteraja", name: "AnterAja",     group: "courier" },
-    { id: "spx",      name: "SPX Express (Shopee)", group: "courier" },
-    { id: "ninja",    name: "Ninja Xpress", group: "courier" },
-    { id: "idexpress",name: "ID Express",   group: "courier" },
-    { id: "lion",     name: "Lion Parcel",  group: "courier" },
-    { id: "sap",      name: "SAP Express",  group: "courier" },
-    { id: "tiki",     name: "TIKI",         group: "courier" },
-    { id: "pos",      name: "POS Indonesia",group: "courier" },
-    { id: "wahana",   name: "Wahana",       group: "courier" },
-    { id: "indah",    name: "Indah Cargo",  group: "cargo" },
-    { id: "dakota",   name: "Dakota Cargo", group: "cargo" },
-    { id: "other",    name: "Lainnya (tulis di catatan)", group: "other" }
+    { id: "pickup",    name: "Ambil di toko (Cipulir Mall)", group: "store" },
+    { id: "gosend",    name: "GoSend Instant (Gojek)",       group: "instant" },
+    { id: "gosend-sd", name: "GoSend Same Day (Gojek)",      group: "instant" },
+    { id: "grab",      name: "GrabExpress",                  group: "instant" },
+    { id: "maxim",     name: "Maxim Delivery",               group: "instant" },
+    { id: "lalamove",  name: "Lalamove",                     group: "instant" },
+    { id: "paxel",     name: "Paxel",                        group: "instant" },
+    { id: "jne",       name: "JNE",                          group: "courier" },
+    { id: "jnt",       name: "J&T Express",                  group: "courier" },
+    { id: "jnt-cargo", name: "J&T Cargo",                    group: "courier" },
+    { id: "sicepat",   name: "SiCepat",                      group: "courier" },
+    { id: "anteraja",  name: "AnterAja",                     group: "courier" },
+    { id: "spx",       name: "SPX Express (Shopee)",         group: "courier" },
+    { id: "ninja",     name: "Ninja Xpress",                 group: "courier" },
+    { id: "idexpress", name: "ID Express",                   group: "courier" },
+    { id: "lion",      name: "Lion Parcel",                  group: "courier" },
+    { id: "sap",       name: "SAP Express",                  group: "courier" },
+    { id: "tiki",      name: "TIKI",                         group: "courier" },
+    { id: "pos",       name: "POS Indonesia",                group: "courier" },
+    { id: "wahana",    name: "Wahana",                       group: "courier" },
+    { id: "indah",     name: "Indah Cargo",                  group: "cargo" },
+    { id: "dakota",    name: "Dakota Cargo",                 group: "cargo" },
+    { id: "other",     name: "Lainnya (tulis di catatan)",   group: "other" }
   ],
 
   // Account numbers are shared by the admin in the WhatsApp chat, not published here
   payments: [
-    { id: "bca",     name: "Transfer BCA",     detail: "Nomor rekening dikirim lewat WhatsApp" },
-    { id: "bri",     name: "Transfer BRI",     detail: "Nomor rekening dikirim lewat WhatsApp" },
-    { id: "mandiri", name: "Transfer Mandiri", detail: "Nomor rekening dikirim lewat WhatsApp" },
-    { id: "qris",    name: "QRIS",             detail: "QRIS dikirim lewat WhatsApp" },
+    { id: "bca",     name: "Transfer BCA",                   detail: "Nomor rekening dikirim lewat WhatsApp" },
+    { id: "bri",     name: "Transfer BRI",                   detail: "Nomor rekening dikirim lewat WhatsApp" },
+    { id: "mandiri", name: "Transfer Mandiri",               detail: "Nomor rekening dikirim lewat WhatsApp" },
+    { id: "qris",    name: "QRIS",                           detail: "QRIS dikirim lewat WhatsApp" },
     { id: "ewallet", name: "GoPay / OVO / DANA / ShopeePay", detail: "Nomor e-wallet dikirim lewat WhatsApp" },
-    { id: "cash",    name: "Tunai di toko", detail: "Hanya untuk ambil di toko" }
+    { id: "cash",    name: "Tunai di toko",                  detail: "Hanya untuk ambil di toko" }
   ]
 };
 

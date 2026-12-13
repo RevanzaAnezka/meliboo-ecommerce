@@ -22,13 +22,13 @@ function renderProduct() {
   }
 
   if (!p) {
-    document.title = `Produk tidak ditemukan – Meliboo`;
+    document.title = `Produk tidak ditemukan – ${STORE.name}`;
     $root.html(emptyState("bx-error-circle", "Produk tidak ditemukan", "Produk ini mungkin sudah dihapus. Silakan lihat katalog.",
-      `<a href="${pageUrl(`catalog.html`)}" class="btn btn-primary">Lihat katalog</a>`));
+      `<a href="${pageUrl("catalog.html")}" class="btn btn-primary">Lihat katalog</a>`));
     return;
   }
 
-  document.title = `${p.name} – Meliboo`;
+  document.title = `${p.name} – ${STORE.name}`;
   const sold = p.status === "sold";
   const images = p.images && p.images.length ? p.images.map(asset) : [""];
   if (photoIndex >= images.length) photoIndex = 0;
@@ -36,8 +36,8 @@ function renderProduct() {
   $root.html(`
     <nav aria-label="Breadcrumb">
       <ol class="breadcrumb">
-        <li><a href="${pageUrl(`index.html`)}">Beranda</a></li>
-        <li><a href="${pageUrl(`catalog.html`)}">Katalog</a></li>
+        <li><a href="${pageUrl("index.html")}">Beranda</a></li>
+        <li><a href="${pageUrl("catalog.html")}">Katalog</a></li>
         <li><a href="${pageUrl(`catalog.html?category=${p.category}`)}">${LABELS.category[p.category]}</a></li>
         <li aria-current="page">${escapeHTML(p.name)}</li>
       </ol>
@@ -195,7 +195,7 @@ function bindProduct(p, images) {
       Cart.add(p.id, selectedSize, qty);
       toast(`Ditambahkan ke keranjang · ${selectedSize} × ${qty}`, "bx-cart-add");
     } catch (e) {
-      toast("Penyimpanan browser penuh. Gunakan foto lebih sedikit/kecil.", "bx-error-circle");
+      toast("Keranjang gagal disimpan. Coba muat ulang halaman.", "bx-error-circle");
     }
   };
   const orderWA = () => {
