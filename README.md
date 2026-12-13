@@ -1,54 +1,34 @@
-# Meliboo: Kids' Clothing Catalogue (HCI Final Project, Group 3)
+# Meliboo: Kids' Clothing Catalogue
 
-Frontend-only prototype: HTML, CSS, JavaScript with [jQuery 3.7.1](https://jquery.com) and the [jQuery Validation Plugin 1.21.0](https://jqueryvalidation.org), plus [Boxicons](https://boxicons.com). No build step. jQuery, the plugin and the icon font are stored locally, so the demo works offline; only the Google Fonts and the map embed need internet.
+HCI Final Project, Group 3. Our team made an online catalogue for Meliboo which is a children's clothing store located at Cipulir Mall. With this e-commerce website, user can browse clothes by age and motif, check sizes, save favourites, and order through WhatsApp without needing to login.
 
-## Run
-Double-click `index.html`, or run a local server for the most reliable behaviour:
-```
-npx serve .        # or: python -m http.server
-```
+## Access the website
 
-## Folder structure
-```
-index.html                    Home (entry point)
-pages/                        All other pages (catalog, product, cart, wishlist, about, admin)
-assets/
-├── css/base.css              Shared styles, loaded on every page
-├── css/pages/*.css           One stylesheet per page (home, catalog, product, cart, about, admin)
-├── js/vendor/                jQuery 3.7.1 (every page) and jQuery Validation 1.21.0 (cart + admin)
-├── vendor/boxicons/          Boxicons 2.1.4 icon font (CSS + fonts)
-├── js/data.js, store.js,     Shared scripts. Load order: jQuery (+ Validation) → data.js → store.js → ui.js
-│   ui.js, hours.js           (hours.js only on home + about)
-├── js/pages/*.js             One script per page (home, catalog, product, cart, wishlist, about, admin), written with jQuery
-└── images/                   Logo, favicon, products/
-```
-Links between pages are built with `pageUrl()` and image paths with `asset()` (both in `assets/js/store.js`),
-so they work from both `index.html` and `pages/`.
+**https://revanzaanezka.github.io/meliboo-ecommerce/**
 
-## Pages
-| File | Purpose |
+User do not need to install anything as it is works on any devices (mobile or desktop).
+
+## Capabilities
+
+| Page | What it does |
 |---|---|
-| `index.html` | Home: hero, shop by age, themes, featured products, how to order |
-| `pages/catalog.html` | Search + filters (age, theme, gender, colour, price, in stock, on sale) + sort |
-| `pages/product.html?id=p01` | Product detail: photos, sizes, size guide, qty, add to cart, order via WhatsApp, share |
-| `pages/cart.html` | Cart + guest checkout → pre-filled WhatsApp message |
-| `pages/wishlist.html` | Saved products |
-| `pages/about.html` | Location, opening hours, contacts, payment, shipping, FAQ |
-| `pages/admin.html` | Owner prototype: add/edit/delete products, mark sale/sold, orders, backup |
+| **Home** | Shop by age, browse themes, see featured products |
+| **Catalog** | Search, filter (age, theme, colour, price…) and sort |
+| **Product** | Photos, sizes, size guide, add to cart |
+| **Cart** | Check out as a guest and send the order by WhatsApp |
+| **Wishlist** | Products you saved |
+| **About** | Location, opening hours, payment, shipping, FAQ |
+| **Admin** | The owner adds or edits products. Only on a local copy, not on the live site |
 
-## Where to change things
-- **Store info, WhatsApp number, socials, address, hours, shipping, payments** → `assets/js/data.js` (`STORE`)
-- **Products** → `assets/js/data.js` (`DEFAULT_PRODUCTS`) or the Admin page
-- **Size guide** → `assets/js/data.js` (`SIZE_GUIDE`)
-- **Labels (categories, genders, colours, statuses, days) + FAQ** → `assets/js/data.js` (`LABELS`, `FAQ`)
-- **Page texts** → written directly in each `.html` file and page script (Indonesian only)
-- **Colours & shared layout** → `assets/css/base.css` (design tokens at the top, palette taken from the logo; fonts: Fredoka for headings, Nunito for text); page-specific look → `assets/css/pages/<page>.css`
+## Run!
 
-Bank and e-wallet numbers are not published on the site: checkout and Info Toko say they are sent by WhatsApp.
-Add a TikTok or Facebook link in `STORE` and its button appears automatically.
+1. Click the green **Code** button on this page, then **Download ZIP**, and unzip it.
+2. Double-click `index.html`.
 
-## Notes for the report
-- Data (products edited in Admin, cart, wishlist, order log) is stored in the browser's `localStorage`,
-  so it only exists on that device. A database + login is the planned next version.
-- If you edit `DEFAULT_PRODUCTS` after opening the site once, use **Admin → Data backup → Restore default products**
-  to load the new defaults.
+To open the Admin page, use the **Admin** link at the bottom of any page.
+
+## Notes
+
+- Your cart, wishlist and admin changes are saved **only in your own browser**. They don't sync between devices.
+- Built with HTML, CSS and JavaScript (jQuery). No setup or build step needed.
+- To change store details, products or the size guide, edit `assets/js/data.js`.
